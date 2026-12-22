@@ -3,821 +3,353 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Totem SaaS - Autoatendimento de Impressão e Cópia</title>
+  <title>Mockup 3D Caneca 360° — Gratuito</title>
   <style>
     :root {
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --success: #16a34a;
-      --warning: #ea580c;
-      --danger: #dc2626;
-      --border: #e2e8f0;
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1f242e;
+      --text: #eef2f7;
+      --muted: #9aa4b2;
+      --accent: #3b82f6;
+      --border: #2b313e;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-
-    header {
-      background: var(--text); color: #fff; padding: 1rem 1.5rem;
-      display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow: hidden;
     }
-    header h1 { font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem; }
-    .status-badge {
-      font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 999px;
-      background: #334155; color: #cbd5e1;
+    .app {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      height: 100vh;
     }
-    .status-badge.online { background: rgba(22, 163, 74, 0.2); color: #4ade80; border: 1px solid #16a34a; }
-
-    nav {
-      display: flex; gap: 0.5rem; background: #fff; padding: 0.75rem 1.5rem;
-      border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    .viewport {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #2a303d 0%, #0f1115 75%);
     }
-    nav button {
-      padding: 0.6rem 1.2rem; border: 1px solid var(--border); background: #f8fafc;
-      border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--muted);
-      transition: all 0.2s;
+    canvas#canvas3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
     }
-    nav button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    main { flex: 1; padding: 1.5rem; max-width: 1100px; width: 100%; margin: 0 auto; }
-    .view { display: none; }
-    .view.active { display: block; }
-
-    .card {
-      background: var(--card); border-radius: 12px; padding: 1.5rem;
-      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    canvas#canvas3d:active { cursor: grabbing; }
+    .hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: none;
     }
-    .card h2 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--text); }
-
-    .mode-selector {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem;
+    .pill {
+      background: rgba(23, 26, 33, 0.82);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
     }
-    .mode-card {
-      border: 2px solid var(--border); border-radius: 10px; padding: 0.85rem;
-      text-align: center; cursor: pointer; background: #f8fafc; transition: 0.2s;
+    .zoom-bar {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(23, 26, 33, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      backdrop-filter: blur(8px);
     }
-    .mode-card.active {
-      border-color: var(--primary); background: #eff6ff; color: var(--primary);
+    .zoom-bar button {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
     }
-    .mode-card strong { display: block; font-size: 0.95rem; margin-top: 0.25rem; }
-    .mode-card span { font-size: 0.78rem; color: var(--muted); }
-
-    .form-group { margin-bottom: 1rem; }
-    label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text); }
-    input, select {
-      width: 100%; padding: 0.75rem; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 1rem; background: #fff;
+    .zoom-bar span {
+      font-size: 12px;
+      min-width: 42px;
+      text-align: center;
+      color: var(--text);
     }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
-
-    .btn {
-      width: 100%; padding: 0.9rem; border: none; border-radius: 8px;
-      font-size: 1rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+    .controls {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-scan { background: #0f172a; color: #fff; margin-bottom: 0.5rem; }
-    .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; width: auto; }
-
-    .scan-preview-box {
-      margin-top: 0.75rem; border: 1px dashed var(--border); border-radius: 8px;
-      padding: 0.75rem; text-align: center; background: #f8fafc; display: none;
+    h1 {
+      font-size: 15px;
+      margin: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .scan-preview-box img {
-      max-width: 100%; max-height: 240px; border-radius: 6px; border: 1px solid var(--border);
-    }
-
-    .order-item {
-      border: 1px solid var(--border); border-radius: 8px; padding: 1rem;
-      margin-bottom: 0.75rem; display: flex; justify-content: space-between;
-      align-items: center; gap: 1rem; background: #fff; flex-wrap: wrap;
-    }
-    .order-info h4 { font-size: 1rem; margin-bottom: 0.25rem; }
-    .order-info p { font-size: 0.85rem; color: var(--muted); }
-
     .badge {
-      padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700;
-      text-transform: uppercase; display: inline-block;
+      font-size: 11px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
-    .badge-pendente { background: #ffedd5; color: var(--warning); }
-    .badge-impresso { background: #dcfce7; color: var(--success); }
-    .badge-copia { background: #e0e7ff; color: #3730a3; }
-
-    .qr-placeholder {
-      width: 220px; height: 220px; margin: 1.5rem auto; background: #f8fafc;
-      border: 2px solid var(--border); border-radius: 12px; display: flex;
-      align-items: center; justify-content: center; font-weight: bold; color: var(--muted);
+    .section {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-
-    .auto-print-banner {
-      background: #dcfce7; border: 1px solid #16a34a; color: #15803d;
-      padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 1rem;
-      display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;
-      flex-wrap: wrap; gap: 0.5rem;
+    .title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.05em;
     }
-
-    .toast-box {
-      position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--text);
-      color: #fff; padding: 0.85rem 1.25rem; border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 100; font-size: 0.9rem;
-      display: none; align-items: center; gap: 0.5rem;
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-
-    #print-area { display: none; }
-
-    @media print {
-      @page { margin: 0; size: A4; }
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
-      #print-area {
-        display: block !important;
-        position: absolute; left: 0; top: 0; width: 100%;
-      }
-      #print-area img, #print-area canvas {
-        display: block;
-        width: 100%;
-        max-width: 210mm;
-        height: auto;
-        margin: 0 auto;
-        page-break-after: always;
-        break-after: page;
-      }
-      #print-area img:last-child, #print-area canvas:last-child {
-        page-break-after: auto;
-        break-after: auto;
-      }
+    input[type="range"], input[type="text"], input[type="color"] { width: 100%; }
+    input[type="range"] { accent-color: var(--accent); }
+    input[type="text"] {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px;
+    }
+    input[type="color"] {
+      height: 30px;
+      width: 72px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+      display: block;
+    }
+    .btn.secondary {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    input[type="file"] { display: none; }
+    .status {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; grid-template-rows: 56vh 1fr; overflow: auto; }
+      html, body { overflow: auto; }
     }
   </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
+  <div class="app">
+    <div class="viewport">
+      <canvas id="canvas3d"></canvas>
+      <div class="hud">
+        <div class="pill">Arraste 360°</div>
+        <div class="pill">Scroll para zoom</div>
+      </div>
+      <div class="zoom-bar">
+        <button id="zoomOutBtn" type="button" title="Afastar">−</button>
+        <span id="zoomHudVal">100%</span>
+        <button id="zoomInBtn" type="button" title="Aproximar">+</button>
+      </div>
+    </div>
 
-  <header>
-    <h1>🖨️ Gráfica Express - Autoatendimento</h1>
-    <span id="db-status" class="status-badge">Conectando ao Firebase...</span>
-  </header>
+    <aside class="controls">
+      <h1>Mockup Caneca 3D <span class="badge">Gratuito</span></h1>
 
-  <nav>
-    <button id="tab-totem" class="active" onclick="switchTab('totem')">Totem / Imprimir ou Copiar</button>
-    <button id="tab-admin" onclick="switchTab('admin')">Painel Epson L3250 (Fila)</button>
-  </nav>
+      <div class="section">
+        <div class="title">Estampa &amp; Tamanho da Arte</div>
+        <label class="btn" for="artFile">Enviar estampa (PNG / JPG)</label>
+        <input id="artFile" type="file" accept="image/*" />
 
-  <main>
-    <!-- TELA 1: TOTEM / CLIENTE -->
-    <section id="view-totem" class="view active">
-      <!-- ETAPA 1: QR CODE -->
-      <div id="totem-step-qrcode" class="card" style="max-width: 500px; margin: 0 auto; text-align: center;">
-        <h2>Escaneie o QR Code para Imprimir ou Copiar</h2>
-        <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem;">
-          Aponte a câmera do seu celular para enviar um arquivo (até 3 MB) ou digitalizar um documento para cópia imediata.
-        </p>
-        <div class="qr-placeholder">
-          <img id="qr-totem-img" src="" alt="QR Code Totem" style="width: 100%; height: 100%; border-radius: 8px;" />
+        <label>Tamanho geral (escala) <span id="scVal">100%</span></label>
+        <input id="artScale" type="range" min="15" max="250" value="100" />
+
+        <label>Largura da arte <span id="wVal">100%</span></label>
+        <input id="artW" type="range" min="20" max="220" value="100" />
+
+        <label>Altura da arte <span id="hVal">100%</span></label>
+        <input id="artH" type="range" min="20" max="220" value="100" />
+
+        <label>Posição horizontal <span id="uVal">0%</span></label>
+        <input id="artU" type="range" min="-100" max="100" value="0" />
+
+        <label>Posição vertical <span id="vVal">0%</span></label>
+        <input id="artV" type="range" min="-60" max="60" value="0" />
+
+        <div class="row">
+          <button id="fitFullBtn" class="btn secondary" type="button">Ajustar à caneca</button>
+          <button id="resetArtBtn" class="btn secondary" type="button">Resetar arte</button>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 0.6rem;">
-          <button class="btn btn-primary" onclick="avancarParaEnvio('impressao')">📄 Enviar Arquivo (PDF / Imagem)</button>
-          <button class="btn btn-scan" onclick="avancarParaEnvio('copia')">📷 Digitalizar / Tirar Cópia</button>
-        </div>
+
+        <input id="txtInput" type="text" placeholder="Texto na caneca..." />
+        <label><input id="mirrorChk" type="checkbox" style="width:auto" /> Espelhar para sublimação</label>
       </div>
 
-      <!-- ETAPA 2: FORMULÁRIO DO CLIENTE -->
-      <div id="totem-step-form" class="card" style="max-width: 600px; margin: 0 auto; display: none;">
-        <h2 id="form-titulo">Envie seu Documento para Impressão</h2>
-
-        <!-- SELETOR DE MODO: IMPRESSÃO OU CÓPIA DIGITALIZADA -->
-        <div class="mode-selector">
-          <div id="mode-impressao" class="mode-card active" onclick="selecionarModoOperacao('impressao')">
-            <div>📄</div>
-            <strong>Imprimir Arquivo</strong>
-            <span>PDF até 3MB ou Imagem</span>
-          </div>
-          <div id="mode-copia" class="mode-card" onclick="selecionarModoOperacao('copia')">
-            <div>📷</div>
-            <strong>Digitalizar / Cópia</strong>
-            <span>Foto do documento A4</span>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="cliente-nome">Seu Nome</label>
-          <input type="text" id="cliente-nome" placeholder="Ex: João Silva" required />
-        </div>
-
-        <div class="form-group">
-          <label for="tipo-servico">Cor e Papel da Impressão / Cópia</label>
-          <select id="tipo-servico" onchange="atualizarPreviewDigitalizacao()">
-            <option value="pb">Preto e Branco (A4 Comum)</option>
-            <option value="color">Colorido (A4 Comum)</option>
-            <option value="foto">Papel Fotográfico 180g (Colorido)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="qtd-paginas">Quantidade de Cópias</label>
-          <input type="number" id="qtd-paginas" value="1" min="1" max="100" />
-        </div>
-
-        <!-- BLOCO MODO ARQUIVO (PDF ATÉ 3MB / IMAGEM) -->
-        <div id="bloco-arquivo" class="form-group">
-          <label for="arquivo-upload">Selecionar Arquivo (PDF até 3 MB ou Imagem JPG/PNG)</label>
-          <input type="file" id="arquivo-upload" accept="image/*,.pdf,application/pdf" onchange="processarArquivoSelecionado(event)" />
-          <small id="arquivo-status" style="color: var(--muted); display: block; margin-top: 0.35rem;">
-            Limite máximo para PDF: 3 MB. Impressão automática na Epson L3250.
-          </small>
-        </div>
-
-        <!-- BLOCO MODO DIGITALIZAÇÃO / CÓPIA -->
-        <div id="bloco-digitalizacao" class="form-group" style="display: none;">
-          <label>Capturar Documento para Cópia</label>
-          <input type="file" id="camera-scan-input" accept="image/*" capture="environment" style="display: none;" onchange="processarDigitalizacao(event)" />
-          <button type="button" class="btn btn-scan" onclick="document.getElementById('camera-scan-input').click()">
-            📸 Abrir Câmera / Escolher Foto do Documento
-          </button>
-          <small id="scan-status" style="color: var(--muted); display: block; margin-top: 0.3rem;">
-            Enquadre bem a folha em local iluminado. O sistema ajusta o contraste automaticamente.
-          </small>
-          <div id="scan-preview-box" class="scan-preview-box">
-            <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 0.4rem;">Pré-visualização da Cópia:</p>
-            <img id="scan-preview-img" src="" alt="Prévia da Digitalização" />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="link-arquivo">Ou cole um Link / Observação (Opcional)</label>
-          <input type="text" id="link-arquivo" placeholder="Link do Google Drive ou observação" />
-        </div>
-
-        <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
-          <button id="btn-enviar-fila" class="btn btn-primary" onclick="enviarParaFila()">Enviar para Epson L3250</button>
-          <button class="btn" style="background: #e2e8f0; color: var(--text);" onclick="voltarParaQrCode()">Voltar</button>
-        </div>
+      <div class="section">
+        <div class="title">Zoom da Câmera</div>
+        <label>Zoom <span id="zoomVal">100%</span></label>
+        <input id="zoomSlider" type="range" min="45" max="200" value="100" />
       </div>
 
-      <!-- ETAPA 3: TELA DE ESPERA / SUCESSO -->
-      <div id="totem-step-sucesso" class="card" style="max-width: 500px; margin: 0 auto; text-align: center; display: none;">
-        <div style="font-size: 3.5rem; margin-bottom: 0.5rem;">🖨️</div>
-        <h2>Enviado para a Epson L3250!</h2>
-        <p style="color: var(--text); font-size: 1.05rem; margin: 1rem 0;">
-          Seu pedido entrou na fila e <strong>será impresso automaticamente</strong>.
-        </p>
-        <div style="background: #dcfce7; border: 1px solid #16a34a; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
-          <strong style="color: var(--success); font-size: 1.1rem;">IMPRESSÃO AUTOMÁTICA EM ANDAMENTO</strong>
-        </div>
-        <button class="btn btn-primary" style="margin-top: 1rem;" onclick="resetarTotem()">Novo Pedido / Nova Cópia</button>
-      </div>
-    </section>
-
-    <!-- TELA 2: PAINEL DO NOTEBOOK (EPSON L3250 AUTOMÁTICA) -->
-    <section id="view-admin" class="view">
-      <div class="auto-print-banner">
-        <div>
-          <strong>🟢 Impressão Automática Epson L3250 Ativa:</strong> Deixe esta aba aberta no notebook. PDFs (até 3MB), imagens e cópias digitalizadas imprimem sozinhos.
-        </div>
-        <label style="display: flex; align-items: center; gap: 0.4rem; margin: 0; cursor: pointer;">
-          <input type="checkbox" id="toggle-auto-print" checked style="width: auto;" />
-          Ativado
-        </label>
+      <div class="section">
+        <div class="title">Cores da Caneca</div>
+        <label>Cor externa <input id="bodyColor" type="color" value="#f8fafc" /></label>
+        <label>Alça e interior <input id="innerColor" type="color" value="#e2e8f0" /></label>
       </div>
 
-      <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <h2>Fila da Epson L3250 em Tempo Real</h2>
-          <span id="contador-fila" style="font-size: 0.85rem; color: var(--muted);">0 pedidos</span>
-        </div>
-        <div id="lista-pedidos">
-          <p style="color: var(--muted);">Aguardando arquivos ou digitalizações do totem...</p>
-        </div>
+      <div class="section">
+        <div class="title">Modelo 3D (.GLB Opcional)</div>
+        <label class="btn secondary" for="glbFile">Carregar caneca.glb</label>
+        <input id="glbFile" type="file" accept=".glb,.gltf" />
+        <div id="status" class="status">Usando caneca 3D integrada (pronta para girar 360°).</div>
       </div>
-    </section>
-  </main>
 
-  <!-- NOTIFICAÇÃO VISUAL -->
-  <div id="toast" class="toast-box"></div>
+      <div class="section">
+        <div class="title">Câmera &amp; Exportação</div>
+        <label><input id="spinChk" type="checkbox" style="width:auto" checked /> Giro automático 360°</label>
+        <button id="exportBtn" class="btn" type="button">Baixar Mockup PNG</button>
+        <button id="resetBtn" class="btn secondary" type="button">Centralizar câmera</button>
+      </div>
+    </aside>
+  </div>
 
-  <!-- ÁREA DE IMPRESSÃO A4 PARA EPSON L3250 -->
-  <div id="print-area"></div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-  <!-- PDF.JS PARA RENDERIZAR E IMPRIMIR PDF AUTOMATICAMENTE SEM BLOQUEIO DE POP-UP -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script>
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    }
-  </script>
+    const canvas = document.getElementById('canvas3d');
+    const statusEl = document.getElementById('status');
 
-  <!-- FIREBASE SDK v10 (COMPAT) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
 
-  <script>
-    // =========================================================================
-    // CONFIGURAÇÃO DO FIREBASE (PROJETO 'GRAFICACELL' - INALTERADA)
-    // =========================================================================
-    const firebaseConfig = {
-      apiKey: "AIzaSyCWurztjY7JZ_q6UG29RUXwq0YGjJdPKDk",
-      authDomain: "graficacell.firebaseapp.com",
-      projectId: "graficacell",
-      storageBucket: "graficacell.firebasestorage.app",
-      messagingSenderId: "712658630232",
-      appId: "1:712658630232:web:197f72b81e22e9935afc2d"
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const baseDist = 6.2;
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    camera.position.set(0, 1.35, baseDist);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.5;
+    controls.minDistance = 2.8;
+    controls.maxDistance = 14;
+    controls.target.set(0, 0.95, 0);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    dirLight.position.set(4, 6, 5);
+    scene.add(dirLight);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+
+    // Textura da estampa
+    const texCanvas = document.createElement('canvas');
+    texCanvas.width = 2048;
+    texCanvas.height = 1024;
+    const tctx = texCanvas.getContext('2d');
+    const mapTex = new THREE.CanvasTexture(texCanvas);
+    mapTex.colorSpace = THREE.SRGBColorSpace;
+    mapTex.wrapS = THREE.RepeatWrapping;
+
+    const state = {
+      img: null,
+      scale: 1,
+      wMult: 1,
+      hMult: 1,
+      u: 0,
+      v: 0,
+      text: '',
+      mirror: false,
+      body: '#f8fafc',
+      inner: '#e2e8f0'
     };
 
-    let db = null;
-    let firebaseAtivo = false;
+    function redrawTex() {
+      tctx.fillStyle = state.body;
+      tctx.fillRect(0, 0, texCanvas.width, texCanvas.height);
 
-    try {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.firestore();
-      firebaseAtivo = true;
-      document.getElementById("db-status").textContent = "Firebase Online (graficacell)";
-      document.getElementById("db-status").classList.add("online");
-    } catch (e) {
-      console.error("Erro ao iniciar Firebase:", e);
-      document.getElementById("db-status").textContent = "Erro de Conexão";
-    }
-
-    function mostrarAviso(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.display = "flex";
-      setTimeout(() => { t.style.display = "none"; }, 4000);
-    }
-
-    // =========================================================================
-    // CONFIGURAÇÃO DO LINK DO QR CODE
-    // =========================================================================
-    const linkGithubPages = "https://SEU-USUARIO.github.io/SEU-REPOSITORIO/";
-    const urlTotem = (window.location.hostname === "localhost" || window.location.protocol === "file:") && !linkGithubPages.includes("SEU-USUARIO")
-      ? linkGithubPages
-      : window.location.href.split('?')[0];
-
-    document.getElementById("qr-totem-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(urlTotem + "?modo=cliente")}`;
-
-    if (window.location.search.includes("modo=cliente")) {
-      avancarParaEnvio("impressao");
-    }
-
-    // =========================================================================
-    // CONTROLE DE TELAS E MODO (IMPRESSÃO vs DIGITALIZAÇÃO/CÓPIA)
-    // =========================================================================
-    let modoOperacaoAtual = "impressao";
-    let arquivoBase64Temp = null;
-    let nomeArquivoTemp = "";
-    let imagemOriginalScan = null;
-
-    function selecionarModoOperacao(modo) {
-      modoOperacaoAtual = modo;
-      arquivoBase64Temp = null;
-      nomeArquivoTemp = "";
-      imagemOriginalScan = null;
-
-      document.getElementById("mode-impressao").classList.toggle("active", modo === "impressao");
-      document.getElementById("mode-copia").classList.toggle("active", modo === "copia");
-
-      document.getElementById("bloco-arquivo").style.display = modo === "impressao" ? "block" : "none";
-      document.getElementById("bloco-digitalizacao").style.display = modo === "copia" ? "block" : "none";
-      document.getElementById("scan-preview-box").style.display = "none";
-      document.getElementById("arquivo-upload").value = "";
-      document.getElementById("camera-scan-input").value = "";
-
-      document.getElementById("form-titulo").textContent = modo === "copia"
-        ? "Digitalizar Documento para Cópia (A4)"
-        : "Envie seu Documento para Impressão";
-    }
-
-    function avancarParaEnvio(modo = "impressao") {
-      document.getElementById("totem-step-qrcode").style.display = "none";
-      document.getElementById("totem-step-form").style.display = "block";
-      document.getElementById("totem-step-sucesso").style.display = "none";
-      selecionarModoOperacao(modo);
-    }
-
-    function voltarParaQrCode() {
-      document.getElementById("totem-step-qrcode").style.display = "block";
-      document.getElementById("totem-step-form").style.display = "none";
-      document.getElementById("totem-step-sucesso").style.display = "none";
-    }
-
-    function resetarTotem() {
-      document.getElementById("cliente-nome").value = "";
-      document.getElementById("qtd-paginas").value = "1";
-      document.getElementById("link-arquivo").value = "";
-      document.getElementById("arquivo-upload").value = "";
-      document.getElementById("camera-scan-input").value = "";
-      arquivoBase64Temp = null;
-      nomeArquivoTemp = "";
-      imagemOriginalScan = null;
-      document.getElementById("scan-preview-box").style.display = "none";
-      document.getElementById("arquivo-status").textContent = "Limite máximo para PDF: 3 MB. Impressão automática na Epson L3250.";
-      voltarParaQrCode();
-    }
-
-    // =========================================================================
-    // LEITURA DE ARQUIVOS (PDF ATÉ 3MB E IMAGENS)
-    // =========================================================================
-    const MAX_PDF_BYTES = 3 * 1024 * 1024; // 3 MB
-
-    function processarArquivoSelecionado(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      nomeArquivoTemp = file.name;
-
-      if (file.type.startsWith("image/")) {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          const img = new Image();
-          img.onload = function () {
-            const canvas = document.createElement("canvas");
-            const maxDim = 1800;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) { h = (h * maxDim) / w; w = maxDim; }
-              else { w = (w * maxDim) / h; h = maxDim; }
-            }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            arquivoBase64Temp = canvas.toDataURL("image/jpeg", 0.85);
-            document.getElementById("arquivo-status").innerHTML = `<strong style="color:var(--success)">✔ Imagem pronta:</strong> ${file.name}`;
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      } else if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-        if (file.size > MAX_PDF_BYTES) {
-          mostrarAviso("⚠️ PDF acima do limite máximo de 3 MB. Escolha um arquivo menor.");
-          event.target.value = "";
-          arquivoBase64Temp = null;
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          arquivoBase64Temp = e.target.result;
-          const tamanhoMB = (file.size / (1024 * 1024)).toFixed(2);
-          document.getElementById("arquivo-status").innerHTML = `<strong style="color:var(--success)">✔ PDF anexado (${tamanhoMB} MB):</strong> ${file.name}`;
-        };
-        reader.readAsDataURL(file);
-      } else {
-        mostrarAviso("⚠️ Formato não suportado. Envie PDF (até 3MB) ou imagem JPG/PNG.");
-        event.target.value = "";
-      }
-    }
-
-    // =========================================================================
-    // DIGITALIZAÇÃO / CÓPIA (AJUSTE DE CONTRASTE E P&B / COLORIDO)
-    // =========================================================================
-    function processarDigitalizacao(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      nomeArquivoTemp = "Copia_Digitalizada_" + new Date().toLocaleTimeString("pt-BR").replace(/:/g, "-") + ".jpg";
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          imagemOriginalScan = img;
-          atualizarPreviewDigitalizacao();
-          document.getElementById("scan-status").innerHTML = `<strong style="color:var(--success)">✔ Documento digitalizado pronto para cópia!</strong>`;
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function atualizarPreviewDigitalizacao() {
-      if (modoOperacaoAtual !== "copia" || !imagemOriginalScan) return;
-
-      const tipo = document.getElementById("tipo-servico").value;
-      const ehPB = tipo === "pb";
-
-      const canvas = document.createElement("canvas");
-      const maxDim = 1800;
-      let w = imagemOriginalScan.width;
-      let h = imagemOriginalScan.height;
-      if (w > maxDim || h > maxDim) {
-        if (w > h) { h = (h * maxDim) / w; w = maxDim; }
-        else { w = (w * maxDim) / h; h = maxDim; }
-      }
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-
-      // Aplica filtro de scanner (realce de nitidez/contraste e P&B se escolhido)
-      ctx.filter = ehPB
-        ? "grayscale(100%) contrast(135%) brightness(108%)"
-        : "contrast(115%) brightness(104%) saturate(110%)";
-      ctx.drawImage(imagemOriginalScan, 0, 0, w, h);
-
-      arquivoBase64Temp = canvas.toDataURL("image/jpeg", 0.85);
-      document.getElementById("scan-preview-img").src = arquivoBase64Temp;
-      document.getElementById("scan-preview-box").style.display = "block";
-    }
-
-    const nomesServicos = {
-      pb: "Preto e Branco (A4)",
-      color: "Colorido (A4)",
-      foto: "Papel Fotográfico"
-    };
-
-    // =========================================================================
-    // ENVIO PARA O FIREBASE (COM SUPORTE A ARQUIVOS ATÉ 3MB VIA PARTES)
-    // =========================================================================
-    const CHUNK_SIZE = 700000; // ~700KB por documento no Firestore para suportar até 3MB
-
-    async function enviarParaFila() {
-      const cliente = document.getElementById("cliente-nome").value.trim();
-      const link = document.getElementById("link-arquivo").value.trim();
-      const btnEnviar = document.getElementById("btn-enviar-fila");
-
-      if (!cliente) {
-        mostrarAviso("⚠️ Por favor, informe seu nome.");
-        return;
-      }
-      if (!arquivoBase64Temp && !link) {
-        mostrarAviso(modoOperacaoAtual === "copia"
-          ? "⚠️ Tire uma foto do documento para fazer a cópia."
-          : "⚠️ Selecione um arquivo PDF/imagem ou cole um link.");
-        return;
+      if (state.img) {
+        const aspect = state.img.height / state.img.width || 1;
+        const w = texCanvas.width * 0.48 * state.scale * state.wMult;
+        const h = texCanvas.width * 0.48 * aspect * state.scale * state.hMult;
+        const x = texCanvas.width * (0.5 + state.u * 0.35);
+        const y = texCanvas.height * (0.5 + state.v * 0.4);
+        tctx.save();
+        tctx.translate(x, y);
+        if (state.mirror) tctx.scale(-1, 1);
+        tctx.drawImage(state.img, -w / 2, -h / 2, w, h);
+        tctx.restore();
       }
 
-      const tipo = document.getElementById("tipo-servico").value;
-      const qtd = parseInt(document.getElementById("qtd-paginas").value) || 1;
-      const tipoOperacaoLabel = modoOperacaoAtual === "copia" ? "Cópia Digitalizada" : "Impressão";
-
-      btnEnviar.disabled = true;
-      btnEnviar.textContent = "Enviando para Epson L3250...";
-
-      try {
-        if (firebaseAtivo && db) {
-          const precisaDividir = arquivoBase64Temp && arquivoBase64Temp.length > CHUNK_SIZE;
-          const totalPartes = precisaDividir ? Math.ceil(arquivoBase64Temp.length / CHUNK_SIZE) : 0;
-
-          const docRef = await db.collection("pedidos_impressao").add({
-            cliente,
-            operacao: tipoOperacaoLabel,
-            servico: nomesServicos[tipo],
-            corModo: tipo === "pb" ? "Preto e Branco" : "Colorido",
-            quantidade: qtd,
-            arquivo: link || nomeArquivoTemp || "Arquivo Anexado",
-            arquivoData: precisaDividir ? "" : (arquivoBase64Temp || ""),
-            emPartes: precisaDividir,
-            totalPartes: totalPartes,
-            status: "enviando",
-            criadoEm: new Date().toISOString(),
-            timestamp: firebase.firestore.FieldValue.serverTimestamp()
-          });
-
-          if (precisaDividir) {
-            for (let i = 0; i < totalPartes; i++) {
-              const trecho = arquivoBase64Temp.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
-              await db.collection("pedidos_impressao_partes").add({
-                pedidoId: docRef.id,
-                indice: i,
-                dados: trecho
-              });
-            }
-          }
-
-          // Libera status 'pendente' somente após todas as partes estarem salvas
-          await docRef.update({ status: "pendente" });
-        }
-
-        document.getElementById("totem-step-form").style.display = "none";
-        document.getElementById("totem-step-sucesso").style.display = "block";
-      } catch (err) {
-        mostrarAviso("❌ Erro ao enviar para o Firebase: " + err.message);
-      } finally {
-        btnEnviar.disabled = false;
-        btnEnviar.textContent = "Enviar para Epson L3250";
+      if (state.text.trim()) {
+        tctx.fillStyle = '#111827';
+        tctx.font = '700 84px Arial, sans-serif';
+        tctx.textAlign = 'center';
+        tctx.textBaseline = 'middle';
+        tctx.fillText(state.text.trim(), texCanvas.width * 0.5, texCanvas.height * 0.52);
       }
+      mapTex.needsUpdate = true;
     }
 
-    // =========================================================================
-    // MOTOR DE IMPRESSÃO AUTOMÁTICA (IMAGENS + PDF MULTI-PÁGINA + CÓPIAS)
-    // =========================================================================
-    const pedidosJaProcessados = new Set();
-    let filaImpressaoEmExecucao = false;
-    const filaInternaLocal = [];
-
-    function tocarAlertaSonoro() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.25);
-      } catch (e) {}
-    }
-
-    async function obterDadosCompletosPedido(pedido) {
-      if (!pedido.emPartes) return pedido.arquivoData || "";
-      const snap = await db.collection("pedidos_impressao_partes")
-        .where("pedidoId", "==", pedido.id)
-        .get();
-
-      const partes = [];
-      snap.forEach(d => partes.push(d.data()));
-      partes.sort((a, b) => a.indice - b.indice);
-      return partes.map(p => p.dados).join("");
-    }
-
-    function dataUrlParaUint8Array(dataUrl) {
-      const base64 = dataUrl.split(",")[1];
-      const bin = atob(base64);
-      const len = bin.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        bytes[i] = bin.charCodeAt(i);
-      }
-      return bytes;
-    }
-
-    async function renderizarPdfNaAreaDeImpressao(pdfDataUrl, copias, ehPretoEBranco) {
-      const area = document.getElementById("print-area");
-      area.innerHTML = "";
-
-      const pdfBytes = dataUrlParaUint8Array(pdfDataUrl);
-      const loadingTask = pdfjsLib.getDocument({ data: pdfBytes });
-      const pdf = await loadingTask.promise;
-
-      for (let c = 0; c < copias; c++) {
-        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-          const page = await pdf.getPage(pageNum);
-          const viewport = page.getViewport({ scale: 2.0 });
-          const canvas = document.createElement("canvas");
-          const context = canvas.getContext("2d");
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-
-          if (ehPretoEBranco) {
-            canvas.style.filter = "grayscale(100%)";
-          }
-
-          await page.render({ canvasContext: context, viewport: viewport }).promise;
-          area.appendChild(canvas);
-        }
-      }
-    }
-
-    function enfileirarImpressaoAutomatica(pedido) {
-      if (pedidosJaProcessados.has(pedido.id)) return;
-      pedidosJaProcessados.add(pedido.id);
-      filaInternaLocal.push(pedido);
-      processarProximaImpressaoDaFila();
-    }
-
-    async function processarProximaImpressaoDaFila() {
-      if (filaImpressaoEmExecucao || filaInternaLocal.length === 0) return;
-
-      const autoPrintAtivo = document.getElementById("toggle-auto-print").checked;
-      const estaNaAbaAdmin = document.getElementById("view-admin").classList.contains("active");
-      if (!autoPrintAtivo || !estaNaAbaAdmin) {
-        filaInternaLocal.length = 0;
-        return;
-      }
-
-      filaImpressaoEmExecucao = true;
-      const pedido = filaInternaLocal.shift();
-
-      try {
-        tocarAlertaSonoro();
-        const dadosArquivo = await obterDadosCompletosPedido(pedido);
-        const area = document.getElementById("print-area");
-        const ehPB = pedido.corModo === "Preto e Branco";
-        const filtroCor = ehPB ? "filter: grayscale(100%);" : "";
-        const copias = Math.min(pedido.quantidade || 1, 50);
-
-        if (dadosArquivo && dadosArquivo.startsWith("data:image/")) {
-          let paginasHtml = "";
-          for (let i = 0; i < copias; i++) {
-            paginasHtml += `<img src="${dadosArquivo}" style="${filtroCor}" />`;
-          }
-          area.innerHTML = paginasHtml;
-
-          await new Promise(resolve => setTimeout(resolve, 600));
-          window.print();
-          await concluirPedido(pedido.id);
-        } else if (dadosArquivo && dadosArquivo.startsWith("data:application/pdf")) {
-          await renderizarPdfNaAreaDeImpressao(dadosArquivo, copias, ehPB);
-          await new Promise(resolve => setTimeout(resolve, 500));
-          window.print();
-          await concluirPedido(pedido.id);
-        } else if (pedido.arquivo && pedido.arquivo.startsWith("http")) {
-          window.open(pedido.arquivo, "_blank");
-          await concluirPedido(pedido.id);
-        }
-      } catch (err) {
-        console.error("Erro ao imprimir pedido:", err);
-        mostrarAviso("❌ Erro na impressão automática: " + err.message);
-      } finally {
-        filaImpressaoEmExecucao = false;
-        if (filaInternaLocal.length > 0) {
-          setTimeout(processarProximaImpressaoDaFila, 1000);
-        }
-      }
-    }
-
-    // =========================================================================
-    // LISTAGEM EM TEMPO REAL (ONSNAPSHOT)
-    // =========================================================================
-    function iniciarListenerPedidos() {
-      if (firebaseAtivo && db) {
-        db.collection("pedidos_impressao")
-          .orderBy("criadoEm", "desc")
-          .limit(50)
-          .onSnapshot((snapshot) => {
-            const lista = [];
-            snapshot.forEach((doc) => {
-              const dados = { id: doc.id, ...doc.data() };
-              if (dados.status === "enviando") return;
-              lista.push(dados);
-
-              if (dados.status === "pendente") {
-                enfileirarImpressaoAutomatica(dados);
-              }
-            });
-            renderizarPedidos(lista);
-          }, (error) => {
-            console.error("Erro no listener Firestore:", error);
-            document.getElementById("lista-pedidos").innerHTML = `<p style="color: var(--danger);">Erro ao carregar fila do Firebase.</p>`;
-          });
-      }
-    }
-
-    function renderizarPedidos(pedidos) {
-      const container = document.getElementById("lista-pedidos");
-      document.getElementById("contador-fila").textContent = `${pedidos.length} pedido(s)`;
-
-      if (pedidos.length === 0) {
-        container.innerHTML = `<p style="color: var(--muted);">Nenhum arquivo na fila no momento.</p>`;
-        return;
-      }
-
-      container.innerHTML = pedidos.map(p => `
-        <div class="order-item">
-          <div class="order-info">
-            <h4>${p.cliente} ${p.operacao === 'Cópia Digitalizada' ? '<span class="badge badge-copia">Cópia</span>' : ''}</h4>
-            <p><strong>${p.quantidade}x</strong> ${p.servico} (${p.corModo || 'Padrão'}) | Arquivo: ${p.arquivo}</p>
-            <div style="margin-top: 0.4rem; display: flex; gap: 0.5rem; align-items: center;">
-              <span class="badge ${p.status === 'impresso' ? 'badge-impresso' : 'badge-pendente'}">
-                ${p.status}
-              </span>
-              ${(p.arquivoData || p.emPartes) ? `<button class="btn btn-sm" style="background:#eff6ff; color:var(--primary);" onclick="reimprimirManual('${p.id}')">🖨️ Imprimir Agora</button>` : ''}
-            </div>
-          </div>
-          <div style="display: flex; gap: 0.5rem;">
-            ${p.status !== 'impresso' ? `<button class="btn btn-success btn-sm" onclick="concluirPedido('${p.id}')">Concluir</button>` : ''}
-            <button class="btn btn-sm" style="background: #e2e8f0;" onclick="excluirPedido('${p.id}')">Excluir</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    async function reimprimirManual(id) {
-      pedidosJaProcessados.delete(id);
-      const doc = await db.collection("pedidos_impressao").doc(id).get();
-      if (doc.exists) {
-        enfileirarImpressaoAutomatica({ id: doc.id, ...doc.data() });
-      }
-    }
-
-    async function concluirPedido(id) {
-      if (firebaseAtivo && db) {
-        await db.collection("pedidos_impressao").doc(id).update({ status: "impresso" });
-      }
-    }
-
-    async function excluirPedido(id) {
-      if (firebaseAtivo && db) {
-        const partesSnap = await db.collection("pedidos_impressao_partes").where("pedidoId", "==", id).get();
-        const batch = db.batch();
-        partesSnap.forEach(d => batch.delete(d.ref));
-        await batch.commit();
-
-        await db.collection("pedidos_impressao").doc(id).delete();
-        mostrarAviso("🗑️ Pedido removido da fila.");
-      }
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-      document.getElementById("view-" + tab).classList.add("active");
-      document.getElementById("tab-" + tab).classList.add("active");
-    }
-
-    // Inicialização
-    iniciarListenerPedidos();
-  </script>
-</body>
-</html>
+    // Caneca 3D integrada
+    const builtInMug = new THREE.Group();
+    const outerMat = new THREE.MeshStandardMaterial({ map: map
+                                                    
