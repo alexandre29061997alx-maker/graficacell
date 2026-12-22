@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mockup 3D Caneca 360° — Alinhado na Alça</title>
+  <title>Mockup 3D Caneca 360° — Limites da Arte</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -25,7 +25,7 @@
     }
     .app {
       display: grid;
-      grid-template-columns: 1fr 330px;
+      grid-template-columns: 1fr 345px;
       height: 100vh;
     }
     .viewport {
@@ -83,17 +83,9 @@
       line-height: 1;
       cursor: pointer;
     }
-    .zoom-bar button:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-    .zoom-bar span {
-      font-size: 12px;
-      font-weight: 600;
-      min-width: 44px;
-      text-align: center;
-      color: var(--text);
-    }
+    .zoom-bar button:hover { background: var(--accent); border-color: var(--accent); }
+    .zoom-bar span { font-size: 12px; font-weight: 600; min-width: 44px; text-align: center; }
+
     .controls {
       background: var(--panel);
       border-left: 1px solid var(--border);
@@ -118,6 +110,32 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--panel-2);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 7px 6px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .tab-panel { display: none; flex-direction: column; gap: 10px; }
+    .tab-panel.active { display: flex; }
+
     .section {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -177,15 +195,9 @@
       border: 1px solid var(--border);
       color: var(--text);
     }
-    .btn.secondary:hover {
-      border-color: var(--accent);
-    }
+    .btn.secondary:hover { border-color: var(--accent); }
     input[type="file"] { display: none; }
-    .status {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.4;
-    }
+    .status { font-size: 11px; color: var(--muted); line-height: 1.4; }
     @media (max-width: 860px) {
       .app { grid-template-columns: 1fr; grid-template-rows: 56vh 1fr; overflow: auto; }
       html, body { overflow: auto; }
@@ -206,7 +218,7 @@
       <canvas id="canvas3d"></canvas>
       <div class="hud">
         <div class="pill">Arraste 360°</div>
-        <div class="pill">Início e fim alinhados na alça</div>
+        <div class="pill">Início/Fim na alça</div>
       </div>
       <div class="zoom-bar">
         <button id="zoomOutBtn" type="button" title="Diminuir zoom">−</button>
@@ -216,68 +228,92 @@
     </div>
 
     <aside class="controls">
-      <h1>Mockup Caneca 3D <span class="badge">Alinhado</span></h1>
+      <h1>Mockup Caneca 3D <span class="badge">360°</span></h1>
 
-      <div class="section">
-        <div class="title">Zoom da Câmera</div>
-        <div class="row">
-          <button id="panelZoomOutBtn" class="btn secondary" type="button">− Diminuir Zoom</button>
-          <button id="panelZoomInBtn" class="btn secondary" type="button">+ Aumentar Zoom</button>
-        </div>
-        <label>Zoom <span id="zoomVal">100%</span></label>
-        <input id="zoomSlider" type="range" min="45" max="200" value="100" />
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tab-arte" type="button">Arte</button>
+        <button class="tab-btn" data-tab="tab-limites" type="button">Área / Limites</button>
+        <button class="tab-btn" data-tab="tab-cena" type="button">Cena / Export</button>
       </div>
 
-      <div class="section">
-        <div class="title">Estampa &amp; Tamanho da Arte</div>
-        <label class="btn" for="artFile">Enviar estampa (PNG / JPG)</label>
-        <input id="artFile" type="file" accept="image/*" />
+      <!-- ABA 1: ARTE -->
+      <div id="tab-arte" class="tab-panel active">
+        <div class="section">
+          <div class="title">Estampa &amp; Texto</div>
+          <label class="btn" for="artFile">Enviar estampa (PNG / JPG)</label>
+          <input id="artFile" type="file" accept="image/*" />
 
-        <label>Margem perto da alça <span id="gapVal">6%</span></label>
-        <input id="handleGap" type="range" min="0" max="20" value="6" />
+          <label>Posição horizontal <span id="uVal">0%</span></label>
+          <input id="artU" type="range" min="-100" max="100" value="0" />
 
-        <label>Tamanho geral (escala) <span id="scVal">100%</span></label>
-        <input id="artScale" type="range" min="15" max="250" value="100" />
+          <label>Posição vertical <span id="vVal">0%</span></label>
+          <input id="artV" type="range" min="-60" max="60" value="0" />
 
-        <label>Largura da arte <span id="wVal">100%</span></label>
-        <input id="artW" type="range" min="20" max="220" value="100" />
-
-        <label>Altura da arte <span id="hVal">100%</span></label>
-        <input id="artH" type="range" min="20" max="220" value="100" />
-
-        <label>Posição horizontal <span id="uVal">0%</span></label>
-        <input id="artU" type="range" min="-100" max="100" value="0" />
-
-        <label>Posição vertical <span id="vVal">0%</span></label>
-        <input id="artV" type="range" min="-60" max="60" value="0" />
-
-        <div class="row">
-          <button id="fitFullBtn" class="btn secondary" type="button">Ajustar à alça</button>
-          <button id="resetArtBtn" class="btn secondary" type="button">Resetar arte</button>
+          <input id="txtInput" type="text" placeholder="Texto na caneca..." />
+          <label><input id="mirrorChk" type="checkbox" style="width:auto" /> Espelhar para sublimação</label>
         </div>
 
-        <input id="txtInput" type="text" placeholder="Texto na caneca..." />
-        <label><input id="mirrorChk" type="checkbox" style="width:auto" /> Espelhar para sublimação</label>
+        <div class="section">
+          <div class="title">Zoom da Câmera</div>
+          <div class="row">
+            <button id="panelZoomOutBtn" class="btn secondary" type="button">− Zoom</button>
+            <button id="panelZoomInBtn" class="btn secondary" type="button">+ Zoom</button>
+          </div>
+          <label>Zoom <span id="zoomVal">100%</span></label>
+          <input id="zoomSlider" type="range" min="45" max="200" value="100" />
+        </div>
       </div>
 
-      <div class="section">
-        <div class="title">Cores da Caneca</div>
-        <label>Cor externa <input id="bodyColor" type="color" value="#f8fafc" /></label>
-        <label>Alça e interior <input id="innerColor" type="color" value="#e2e8f0" /></label>
+      <!-- ABA 2: ÁREA / LIMITES -->
+      <div id="tab-limites" class="tab-panel">
+        <div class="section">
+          <div class="title">Onde Começa e Finaliza a Arte</div>
+          <label>Início da arte (após alça) <span id="startVal">6%</span></label>
+          <input id="artStart" type="range" min="0" max="45" value="6" />
+
+          <label>Fim da arte (antes da alça) <span id="endVal">94%</span></label>
+          <input id="artEnd" type="range" min="55" max="100" value="94" />
+
+          <label><input id="guidesChk" type="checkbox" style="width:auto" checked /> Mostrar linhas guias de início/fim</label>
+        </div>
+
+        <div class="section">
+          <div class="title">Tamanho Máximo da Arte</div>
+          <label>Largura máx. na faixa <span id="maxWVal">100%</span></label>
+          <input id="maxW" type="range" min="20" max="100" value="100" />
+
+          <label>Altura máx. na caneca <span id="maxHVal">92%</span></label>
+          <input id="maxH" type="range" min="20" max="100" value="92" />
+
+          <div class="row">
+            <button id="fillMaxBtn" class="btn" type="button">Preencher máx.</button>
+            <button id="resetLimitsBtn" class="btn secondary" type="button">Padrão</button>
+          </div>
+          <div class="status">A arte nunca ultrapassa os limites de Início/Fim e Tamanho Máximo definidos aqui.</div>
+        </div>
       </div>
 
-      <div class="section">
-        <div class="title">Modelo 3D (.GLB Opcional)</div>
-        <label class="btn secondary" for="glbFile">Carregar caneca.glb</label>
-        <input id="glbFile" type="file" accept=".glb,.gltf" />
-        <div id="status" class="status">Costura da estampa alinhada diretamente na alça.</div>
-      </div>
+      <!-- ABA 3: CENA / EXPORT -->
+      <div id="tab-cena" class="tab-panel">
+        <div class="section">
+          <div class="title">Cores da Caneca</div>
+          <label>Cor externa <input id="bodyColor" type="color" value="#f8fafc" /></label>
+          <label>Alça e interior <input id="innerColor" type="color" value="#e2e8f0" /></label>
+        </div>
 
-      <div class="section">
-        <div class="title">Câmera &amp; Exportação</div>
-        <label><input id="spinChk" type="checkbox" style="width:auto" checked /> Giro automático 360°</label>
-        <button id="exportBtn" class="btn" type="button">Baixar Mockup PNG</button>
-        <button id="resetBtn" class="btn secondary" type="button">Centralizar câmera</button>
+        <div class="section">
+          <div class="title">Modelo 3D (.GLB Opcional)</div>
+          <label class="btn secondary" for="glbFile">Carregar caneca.glb</label>
+          <input id="glbFile" type="file" accept=".glb,.gltf" />
+          <div id="status" class="status">Costura da estampa alinhada na alça.</div>
+        </div>
+
+        <div class="section">
+          <div class="title">Câmera &amp; Exportação</div>
+          <label><input id="spinChk" type="checkbox" style="width:auto" checked /> Giro automático 360°</label>
+          <button id="exportBtn" class="btn" type="button">Baixar Mockup PNG</button>
+          <button id="resetBtn" class="btn secondary" type="button">Centralizar câmera</button>
+        </div>
       </div>
     </aside>
   </div>
@@ -287,6 +323,16 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // Troca de abas
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
 
     const canvas = document.getElementById('canvas3d');
     const statusEl = document.getElementById('status');
@@ -329,10 +375,12 @@
 
     const state = {
       img: null,
-      handleGap: 0.06,
-      scale: 1,
-      wMult: 1,
-      hMult: 1,
+      startPct: 0.06,
+      endPct: 0.94,
+      maxW: 1.0,
+      maxH: 0.92,
+      fillMax: false,
+      guides: true,
       u: 0,
       v: 0,
       text: '',
@@ -345,23 +393,39 @@
       tctx.fillStyle = state.body;
       tctx.fillRect(0, 0, texCanvas.width, texCanvas.height);
 
-      const gapPx = texCanvas.width * state.handleGap;
-      const printableW = Math.max(100, texCanvas.width - gapPx * 2);
+      const startX = texCanvas.width * Math.min(state.startPct, state.endPct - 0.05);
+      const endX = texCanvas.width * Math.max(state.endPct, state.startPct + 0.05);
+      const zoneW = Math.max(60, endX - startX);
+
+      const maxBoxW = zoneW * state.maxW;
+      const maxBoxH = texCanvas.height * state.maxH;
 
       if (state.img) {
-        const w = printableW * state.scale * state.wMult;
-        const h = texCanvas.height * state.scale * state.hMult;
-        const cx = gapPx + printableW * (0.5 + state.u * 0.5);
-        const cy = texCanvas.height * (0.5 + state.v * 0.4);
+        const aspect = state.img.height / state.img.width || 1;
+        let drawW = maxBoxW;
+        let drawH = drawW * aspect;
+        if (!state.fillMax) {
+          if (drawH > maxBoxH) {
+            drawH = maxBoxH;
+            drawW = drawH / aspect;
+          }
+        } else {
+          drawH = maxBoxH;
+        }
+
+        const freeX = Math.max(0, zoneW - drawW);
+        const freeY = Math.max(0, texCanvas.height - drawH);
+        const cx = startX + zoneW * 0.5 + state.u * (freeX * 0.5);
+        const cy = texCanvas.height * 0.5 + state.v * (freeY * 0.5);
 
         tctx.save();
         tctx.beginPath();
-        tctx.rect(gapPx, 0, printableW, texCanvas.height);
+        tctx.rect(startX, 0, zoneW, texCanvas.height);
         tctx.clip();
 
         tctx.translate(cx, cy);
         if (state.mirror) tctx.scale(-1, 1);
-        tctx.drawImage(state.img, -w / 2, -h / 2, w, h);
+        tctx.drawImage(state.img, -drawW / 2, -drawH / 2, drawW, drawH);
         tctx.restore();
       }
 
@@ -370,8 +434,27 @@
         tctx.font = '700 84px Arial, sans-serif';
         tctx.textAlign = 'center';
         tctx.textBaseline = 'middle';
-        tctx.fillText(state.text.trim(), texCanvas.width * 0.5, texCanvas.height * 0.52);
+        tctx.fillText(state.text.trim(), startX + zoneW * 0.5, texCanvas.height * 0.52);
       }
+
+      if (state.guides) {
+        tctx.save();
+        tctx.setLineDash([18, 12]);
+        tctx.lineWidth = 6;
+        tctx.strokeStyle = '#3b82f6';
+        tctx.beginPath();
+        tctx.moveTo(startX, 0);
+        tctx.lineTo(startX, texCanvas.height);
+        tctx.stroke();
+
+        tctx.strokeStyle = '#10b981';
+        tctx.beginPath();
+        tctx.moveTo(endX, 0);
+        tctx.lineTo(endX, texCanvas.height);
+        tctx.stroke();
+        tctx.restore();
+      }
+
       mapTex.needsUpdate = true;
     }
 
@@ -381,8 +464,6 @@
     const innerMat = new THREE.MeshStandardMaterial({ color: state.inner, roughness: 0.28, side: THREE.DoubleSide });
 
     const rOut = 1.25, rIn = 1.13, hMug = 2.15;
-
-    // Alinha a costura (u=0 e u=1) do cilindro diretamente com a alça no eixo +X
     const outerGeo = new THREE.CylinderGeometry(rOut, rOut * 0.97, hMug, 72, 1, true);
     outerGeo.rotateY(Math.PI / 2);
     const outer = new THREE.Mesh(outerGeo, outerMat);
@@ -417,33 +498,28 @@
     scene.add(builtInMug);
     redrawTex();
 
-    // Carregamento opcional de .GLB
+    // GLB opcional
     const gltfLoader = new GLTFLoader();
     function loadGlbUrl(url, label) {
-      gltfLoader.load(
-        url,
-        (gltf) => {
-          scene.remove(activeModel);
-          activeModel = gltf.scene;
-          activeModel.traverse((child) => {
-            if (child.isMesh && child.material && child.material.name === 'Area_Estampa') {
-              const cloned = child.material.clone();
-              cloned.map = mapTex;
-              cloned.needsUpdate = true;
-              child.material = cloned;
-            }
-          });
-          scene.add(activeModel);
-          statusEl.textContent = `Modelo carregado: ${label}`;
-        },
-        undefined,
-        () => {
-          statusEl.textContent = 'Usando caneca 3D integrada (caneca.glb não encontrado na pasta).';
-        }
-      );
+      gltfLoader.load(url, (gltf) => {
+        scene.remove(activeModel);
+        activeModel = gltf.scene;
+        activeModel.traverse((child) => {
+          if (child.isMesh && child.material && child.material.name === 'Area_Estampa') {
+            const cloned = child.material.clone();
+            cloned.map = mapTex;
+            cloned.needsUpdate = true;
+            child.material = cloned;
+          }
+        });
+        scene.add(activeModel);
+        statusEl.textContent = `Modelo carregado: ${label}`;
+      }, undefined, () => {
+        statusEl.textContent = 'Usando caneca 3D integrada.';
+      });
     }
 
-    // Controle de Zoom sincronizado (topo + painel + slider + scroll)
+    // Zoom
     const zoomSlider = document.getElementById('zoomSlider');
     const zoomVal = document.getElementById('zoomVal');
     const zoomHudVal = document.getElementById('zoomHudVal');
@@ -457,7 +533,6 @@
       zoomVal.textContent = clamped + '%';
       zoomHudVal.textContent = clamped + '%';
     }
-
     function syncZoomUI() {
       const dist = camera.position.distanceTo(controls.target);
       const pct = Math.max(45, Math.min(200, Math.round((baseDist / dist) * 100)));
@@ -465,7 +540,6 @@
       zoomVal.textContent = pct + '%';
       zoomHudVal.textContent = pct + '%';
     }
-
     zoomSlider.addEventListener('input', (e) => setZoomPercent(Number(e.target.value)));
     document.getElementById('zoomInBtn').addEventListener('click', () => setZoomPercent(Number(zoomSlider.value) + 15));
     document.getElementById('zoomOutBtn').addEventListener('click', () => setZoomPercent(Number(zoomSlider.value) - 15));
@@ -503,29 +577,21 @@
         redrawTex();
       });
     }
-    bindRange('handleGap', 'gapVal', (v) => { state.handleGap = v / 100; });
-    bindRange('artScale', 'scVal', (v) => { state.scale = v / 100; });
-    bindRange('artW', 'wVal', (v) => { state.wMult = v / 100; });
-    bindRange('artH', 'hVal', (v) => { state.hMult = v / 100; });
     bindRange('artU', 'uVal', (v) => { state.u = v / 100; });
     bindRange('artV', 'vVal', (v) => { state.v = v / 100; });
+    bindRange('artStart', 'startVal', (v) => { state.startPct = v / 100; });
+    bindRange('artEnd', 'endVal', (v) => { state.endPct = v / 100; });
+    bindRange('maxW', 'maxWVal', (v) => { state.maxW = v / 100; });
+    bindRange('maxH', 'maxHVal', (v) => { state.maxH = v / 100; });
 
-    document.getElementById('fitFullBtn').addEventListener('click', () => {
-      state.scale = 1; state.wMult = 1; state.hMult = 1; state.u = 0; state.v = 0;
-      document.getElementById('artScale').value = 100; document.getElementById('scVal').textContent = '100%';
-      document.getElementById('artW').value = 100; document.getElementById('wVal').textContent = '100%';
-      document.getElementById('artH').value = 100; document.getElementById('hVal').textContent = '100%';
-      document.getElementById('artU').value = 0; document.getElementById('uVal').textContent = '0%';
-      document.getElementById('artV').value = 0; document.getElementById('vVal').textContent = '0%';
-      redrawTex();
-    });
-
-    document.getElementById('resetArtBtn').addEventListener('click', () => {
-      state.scale = 1; state.wMult = 1; state.hMult = 1; state.u = 0; state.v = 0; state.handleGap = 0.06;
-      document.getElementById('handleGap').value = 6; document.getElementById('gapVal').textContent = '6%';
-      document.getElementById('artScale').value = 100; document.getElementById('scVal').textContent = '100%';
-      document.getElementById('artW').value = 100; document.getElementById('wVal').textContent = '100%';
-      document.getElementById('artH').value = 100; document.getElementById('hVal').textContent = '100%';
+    document.getElementById('guidesChk').addEventListener('change', (e) => { state.guides = e.target.checked; redrawTex(); });
+    document.getElementById('fillMaxBtn').addEventListener('click', () => { state.fillMax = true; redrawTex(); });
+    document.getElementById('resetLimitsBtn').addEventListener('click', () => {
+      state.startPct = 0.06; state.endPct = 0.94; state.maxW = 1.0; state.maxH = 0.92; state.fillMax = false; state.u = 0; state.v = 0;
+      document.getElementById('artStart').value = 6; document.getElementById('startVal').textContent = '6%';
+      document.getElementById('artEnd').value = 94; document.getElementById('endVal').textContent = '94%';
+      document.getElementById('maxW').value = 100; document.getElementById('maxWVal').textContent = '100%';
+      document.getElementById('maxH').value = 92; document.getElementById('maxHVal').textContent = '92%';
       document.getElementById('artU').value = 0; document.getElementById('uVal').textContent = '0%';
       document.getElementById('artV').value = 0; document.getElementById('vVal').textContent = '0%';
       redrawTex();
@@ -546,11 +612,16 @@
       syncZoomUI();
     });
     document.getElementById('exportBtn').addEventListener('click', () => {
+      const prevGuides = state.guides;
+      state.guides = false;
+      redrawTex();
       renderer.render(scene, camera);
       const a = document.createElement('a');
       a.download = 'mockup-caneca-3d.png';
       a.href = canvas.toDataURL('image/png');
       a.click();
+      state.guides = prevGuides;
+      redrawTex();
     });
 
     (function animate() {
