@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mockup 3D Caneca 360° — Gratuito</title>
+  <title>Mockup 3D Caneca 360° — Galeria & Limites</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -12,6 +12,7 @@
       --text: #eef2f7;
       --muted: #9aa4b2;
       --accent: #3b82f6;
+      --ok: #10b981;
       --border: #2b313e;
     }
     * { box-sizing: border-box; }
@@ -25,7 +26,7 @@
     }
     .app {
       display: grid;
-      grid-template-columns: 1fr 320px;
+      grid-template-columns: 1fr 370px;
       height: 100vh;
     }
     .viewport {
@@ -39,23 +40,31 @@
       cursor: grab;
     }
     canvas#canvas3d:active { cursor: grabbing; }
-    .hud {
+    .zoom-bar {
       position: absolute;
       top: 12px;
-      left: 12px;
+      right: 12px;
+      z-index: 20;
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      pointer-events: none;
-    }
-    .pill {
-      background: rgba(23, 26, 33, 0.82);
+      align-items: center;
+      gap: 6px;
+      background: rgba(23, 26, 33, 0.92);
       border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 12px;
-      padding: 6px 10px;
       border-radius: 999px;
+      padding: 6px 10px;
     }
+    .zoom-bar button {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .zoom-bar span { font-size: 12px; min-width: 44px; text-align: center; }
     .controls {
       background: var(--panel);
       border-left: 1px solid var(--border);
@@ -65,21 +74,29 @@
       flex-direction: column;
       gap: 12px;
     }
-    h1 {
-      font-size: 15px;
-      margin: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    h1 { font-size: 15px; margin: 0; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--panel-2);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
     }
-    .badge {
+    .tab-btn {
+      padding: 8px 4px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
       font-size: 11px;
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 2px 8px;
-      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
     }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+    .tab-panel { display: none; flex-direction: column; gap: 10px; }
+    .tab-panel.active { display: flex; }
     .section {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -94,7 +111,6 @@
       font-weight: 700;
       text-transform: uppercase;
       color: var(--muted);
-      letter-spacing: 0.05em;
     }
     label {
       font-size: 12px;
@@ -104,13 +120,15 @@
       align-items: center;
       gap: 8px;
     }
-    input[type="range"], input[type="text"], input[type="color"] { width: 100%; }
-    input[type="text"] {
+    input[type="range"], input[type="text"], input[type="url"], input[type="color"] { width: 100%; }
+    input[type="range"] { accent-color: var(--accent); }
+    input[type="text"], input[type="url"] {
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 7px;
       padding: 7px;
+      font-size: 12px;
     }
     input[type="color"] {
       height: 30px;
@@ -118,8 +136,8 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 7px;
-      cursor: pointer;
     }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn {
       background: var(--accent);
       color: #fff;
@@ -127,24 +145,54 @@
       border-radius: 8px;
       padding: 9px;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       text-align: center;
       display: block;
     }
+    .btn.ok { background: var(--ok); }
     .btn.secondary {
       background: var(--panel);
       border: 1px solid var(--border);
       color: var(--text);
     }
+    .btn.small { padding: 6px 8px; font-size: 11px; }
     input[type="file"] { display: none; }
-    .status {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.4;
+    .status { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
-    @media (max-width: 860px) {
-      .app { grid-template-columns: 1fr; grid-template-rows: 56vh 1fr; overflow: auto; }
+    .gallery-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .gallery-card img {
+      width: 100%;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #0b0d11;
+    }
+    .gallery-name {
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gallery-actions {
+      display: flex;
+      gap: 4px;
+    }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; grid-template-rows: 52vh 1fr; overflow: auto; }
       html, body { overflow: auto; }
     }
   </style>
@@ -161,45 +209,113 @@
   <div class="app">
     <div class="viewport">
       <canvas id="canvas3d"></canvas>
-      <div class="hud">
-        <div class="pill">Arraste 360°</div>
-        <div class="pill">Scroll para zoom</div>
+      <div class="zoom-bar">
+        <button id="zoomOutBtn" type="button">−</button>
+        <span id="zoomHudVal">100%</span>
+        <button id="zoomInBtn" type="button">+</button>
       </div>
     </div>
 
     <aside class="controls">
-      <h1>Mockup Caneca 3D <span class="badge">Gratuito</span></h1>
+      <h1>Mockup Caneca 3D</h1>
 
-      <div class="section">
-        <div class="title">Estampa &amp; Texto</div>
-        <label class="btn" for="artFile">Enviar estampa (PNG / JPG)</label>
-        <input id="artFile" type="file" accept="image/*" />
-        <label>Escala <span id="scVal">100%</span></label>
-        <input id="artScale" type="range" min="20" max="200" value="100" />
-        <label>Posição horizontal <span id="uVal">0%</span></label>
-        <input id="artU" type="range" min="-100" max="100" value="0" />
-        <input id="txtInput" type="text" placeholder="Texto na caneca..." />
-        <label><input id="mirrorChk" type="checkbox" style="width:auto" /> Espelhar para sublimação</label>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tab-arte" type="button">Arte</button>
+        <button class="tab-btn" data-tab="tab-limites" type="button">Limites</button>
+        <button class="tab-btn" data-tab="tab-galeria" type="button">Galeria</button>
+        <button class="tab-btn" data-tab="tab-cena" type="button">Export</button>
       </div>
 
-      <div class="section">
-        <div class="title">Cores da Caneca</div>
-        <label>Cor externa <input id="bodyColor" type="color" value="#f8fafc" /></label>
-        <label>Alça e interior <input id="innerColor" type="color" value="#e2e8f0" /></label>
+      <!-- ABA ARTE -->
+      <div id="tab-arte" class="tab-panel active">
+        <div class="section">
+          <div class="title">Estampa &amp; Texto</div>
+          <label class="btn" for="artFile">Enviar estampa (PNG / JPG)</label>
+          <input id="artFile" type="file" accept="image/*" />
+          <input id="artUrlInput" type="url" placeholder="Ou cole o link direto da imagem (https://...)" />
+          <button id="loadUrlBtn" class="btn secondary" type="button">Carregar imagem do link</button>
+
+          <label>Posição horizontal <span id="uVal">0%</span></label>
+          <input id="artU" type="range" min="-100" max="100" value="0" />
+          <label>Posição vertical <span id="vVal">0%</span></label>
+          <input id="artV" type="range" min="-60" max="60" value="0" />
+          <input id="txtInput" type="text" placeholder="Texto na caneca..." />
+          <label><input id="mirrorChk" type="checkbox" style="width:auto" /> Espelhar para sublimação</label>
+        </div>
+
+        <div class="section">
+          <div class="title">Zoom da Câmera</div>
+          <div class="row">
+            <button id="panelZoomOutBtn" class="btn secondary" type="button">− Zoom</button>
+            <button id="panelZoomInBtn" class="btn secondary" type="button">+ Zoom</button>
+          </div>
+          <label>Zoom <span id="zoomVal">100%</span></label>
+          <input id="zoomSlider" type="range" min="45" max="200" value="100" />
+        </div>
       </div>
 
-      <div class="section">
-        <div class="title">Modelo 3D (.GLB Opcional)</div>
-        <label class="btn secondary" for="glbFile">Carregar caneca.glb</label>
-        <input id="glbFile" type="file" accept=".glb,.gltf" />
-        <div id="status" class="status">Usando caneca 3D integrada (pronta para girar 360°).</div>
+      <!-- ABA LIMITES -->
+      <div id="tab-limites" class="tab-panel">
+        <div class="section">
+          <div class="title">Início e Fim na Caneca</div>
+          <label>Início da arte (após alça) <span id="startVal">6%</span></label>
+          <input id="artStart" type="range" min="0" max="45" value="6" />
+          <label>Fim da arte (antes da alça) <span id="endVal">94%</span></label>
+          <input id="artEnd" type="range" min="55" max="100" value="94" />
+          <label><input id="guidesChk" type="checkbox" style="width:auto" checked /> Mostrar linhas guias</label>
+        </div>
+
+        <div class="section">
+          <div class="title">Limite de Altura &amp; Esticamento</div>
+          <label>Limite de altura da arte <span id="maxHVal">85%</span></label>
+          <input id="maxH" type="range" min="20" max="100" value="85" />
+          <label>Largura máxima na faixa <span id="maxWVal">100%</span></label>
+          <input id="maxW" type="range" min="20" max="100" value="100" />
+          <label><input id="stretchChk" type="checkbox" style="width:auto" checked /> Esticar arte para caber na caneca</label>
+          <div class="row">
+            <button id="applyStretchBtn" class="btn ok" type="button">Esticar agora</button>
+            <button id="resetLimitsBtn" class="btn secondary" type="button">Padrão</button>
+          </div>
+          <div class="status">Com "Esticar arte" ativo, a imagem respeita o limite de altura e preenche a largura da faixa sem cortar por cima.</div>
+        </div>
       </div>
 
-      <div class="section">
-        <div class="title">Câmera &amp; Exportação</div>
-        <label><input id="spinChk" type="checkbox" style="width:auto" checked /> Giro automático 360°</label>
-        <button id="exportBtn" class="btn" type="button">Baixar Mockup PNG</button>
-        <button id="resetBtn" class="btn secondary" type="button">Centralizar câmera</button>
+      <!-- ABA GALERIA -->
+      <div id="tab-galeria" class="tab-panel">
+        <div class="section">
+          <div class="title">Salvar Arte na Galeria</div>
+          <input id="artNameInput" type="text" placeholder="Nome da arte (ex: Caneca Mãe)" />
+          <button id="saveGalleryBtn" class="btn ok" type="button">Salvar na Galeria + Gerar Link</button>
+          <input id="shareLinkInput" type="text" readonly placeholder="Link da cliente aparecerá aqui..." />
+          <button id="copyLinkBtn" class="btn secondary" type="button">Copiar link da arte</button>
+          <div id="galleryStatus" class="status">Links HTTPS funcionam direto para a cliente; imagens locais ficam salvas neste navegador.</div>
+        </div>
+
+        <div class="section">
+          <div class="title">Artes Salvas</div>
+          <div id="galleryList" class="gallery-grid"></div>
+        </div>
+      </div>
+
+      <!-- ABA EXPORT -->
+      <div id="tab-cena" class="tab-panel">
+        <div class="section">
+          <div class="title">Cores da Caneca</div>
+          <label>Cor externa <input id="bodyColor" type="color" value="#f8fafc" /></label>
+          <label>Alça e interior <input id="innerColor" type="color" value="#e2e8f0" /></label>
+        </div>
+        <div class="section">
+          <div class="title">Modelo 3D (.GLB Opcional)</div>
+          <label class="btn secondary" for="glbFile">Carregar caneca.glb</label>
+          <input id="glbFile" type="file" accept=".glb,.gltf" />
+          <div id="status" class="status">Costura da estampa alinhada na alça.</div>
+        </div>
+        <div class="section">
+          <div class="title">Câmera &amp; Exportação</div>
+          <label><input id="spinChk" type="checkbox" style="width:auto" checked /> Giro automático 360°</label>
+          <button id="exportBtn" class="btn" type="button">Baixar Mockup PNG</button>
+          <button id="resetBtn" class="btn secondary" type="button">Centralizar câmera</button>
+        </div>
       </div>
     </aside>
   </div>
@@ -210,8 +326,20 @@
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+    // Abas
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
     const canvas = document.getElementById('canvas3d');
     const statusEl = document.getElementById('status');
+    const galleryStatus = document.getElementById('galleryStatus');
+    const shareLinkInput = document.getElementById('shareLinkInput');
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -222,13 +350,16 @@
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
+    const baseDist = 6.2;
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-    camera.position.set(0, 1.35, 6.2);
+    camera.position.set(0, 1.35, baseDist);
 
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.autoRotate = true;
     controls.autoRotateSpeed = 1.5;
+    controls.minDistance = 2.8;
+    controls.maxDistance = 14;
     controls.target.set(0, 0.95, 0);
 
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
@@ -236,19 +367,27 @@
     scene.add(dirLight);
     scene.add(new THREE.AmbientLight(0xffffff, 0.45));
 
-    // Textura da estampa
     const texCanvas = document.createElement('canvas');
     texCanvas.width = 2048;
     texCanvas.height = 1024;
     const tctx = texCanvas.getContext('2d');
     const mapTex = new THREE.CanvasTexture(texCanvas);
     mapTex.colorSpace = THREE.SRGBColorSpace;
-    mapTex.wrapS = THREE.RepeatWrapping;
+    mapTex.wrapS = THREE.ClampToEdgeWrapping;
+    mapTex.wrapT = THREE.ClampToEdgeWrapping;
 
     const state = {
       img: null,
-      scale: 1,
+      artSrc: '',
+      artName: 'Arte sem nome',
+      startPct: 0.06,
+      endPct: 0.94,
+      maxW: 1.0,
+      maxH: 0.85,
+      stretchToFit: true,
+      guides: true,
       u: 0,
+      v: 0,
       text: '',
       mirror: false,
       body: '#f8fafc',
@@ -259,14 +398,37 @@
       tctx.fillStyle = state.body;
       tctx.fillRect(0, 0, texCanvas.width, texCanvas.height);
 
+      const startX = texCanvas.width * Math.min(state.startPct, state.endPct - 0.05);
+      const endX = texCanvas.width * Math.max(state.endPct, state.startPct + 0.05);
+      const zoneW = Math.max(60, endX - startX);
+      const maxBoxW = zoneW * state.maxW;
+      const maxBoxH = texCanvas.height * state.maxH;
+
       if (state.img) {
-        const w = texCanvas.width * 0.48 * state.scale;
-        const h = w * (state.img.height / state.img.width || 1);
-        const x = texCanvas.width * (0.5 + state.u * 0.35);
+        let drawW = maxBoxW;
+        let drawH = maxBoxH;
+
+        if (!state.stretchToFit) {
+          const aspect = state.img.height / state.img.width || 1;
+          drawH = drawW * aspect;
+          if (drawH > maxBoxH) {
+            drawH = maxBoxH;
+            drawW = drawH / aspect;
+          }
+        }
+
+        const freeX = Math.max(0, zoneW - drawW);
+        const freeY = Math.max(0, texCanvas.height - drawH);
+        const cx = startX + zoneW * 0.5 + state.u * (freeX * 0.5);
+        const cy = texCanvas.height * 0.5 + state.v * (freeY * 0.5);
+
         tctx.save();
-        tctx.translate(x, texCanvas.height * 0.52);
+        tctx.beginPath();
+        tctx.rect(startX, 0, zoneW, texCanvas.height);
+        tctx.clip();
+        tctx.translate(cx, cy);
         if (state.mirror) tctx.scale(-1, 1);
-        tctx.drawImage(state.img, -w / 2, -h / 2, w, h);
+        tctx.drawImage(state.img, -drawW / 2, -drawH / 2, drawW, drawH);
         tctx.restore();
       }
 
@@ -275,18 +437,73 @@
         tctx.font = '700 84px Arial, sans-serif';
         tctx.textAlign = 'center';
         tctx.textBaseline = 'middle';
-        tctx.fillText(state.text.trim(), texCanvas.width * 0.5, texCanvas.height * 0.52);
+        tctx.fillText(state.text.trim(), startX + zoneW * 0.5, texCanvas.height * 0.52);
       }
+
+      if (state.guides) {
+        tctx.save();
+        tctx.setLineDash([18, 12]);
+        tctx.lineWidth = 6;
+        tctx.strokeStyle = '#3b82f6';
+        tctx.beginPath();
+        tctx.moveTo(startX, 0);
+        tctx.lineTo(startX, texCanvas.height);
+        tctx.stroke();
+
+        tctx.strokeStyle = '#10b981';
+        tctx.beginPath();
+        tctx.moveTo(endX, 0);
+        tctx.lineTo(endX, texCanvas.height);
+        tctx.stroke();
+
+        // Linha do limite de altura
+        const topLimitY = (texCanvas.height - maxBoxH) / 2;
+        const botLimitY = topLimitY + maxBoxH;
+        tctx.strokeStyle = '#f59e0b';
+        tctx.beginPath();
+        tctx.moveTo(startX, topLimitY);
+        tctx.lineTo(endX, topLimitY);
+        tctx.moveTo(startX, botLimitY);
+        tctx.lineTo(endX, botLimitY);
+        tctx.stroke();
+        tctx.restore();
+      }
+
       mapTex.needsUpdate = true;
     }
 
-    // Caneca 3D integrada (fallback)
+    function loadArtFromSrc(src, name = 'Arte') {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        state.img = img;
+        state.artSrc = src;
+        state.artName = name;
+        redrawTex();
+      };
+      img.onerror = () => {
+        // Tenta sem crossOrigin caso o servidor não permita CORS
+        const fallback = new Image();
+        fallback.onload = () => {
+          state.img = fallback;
+          state.artSrc = src;
+          state.artName = name;
+          redrawTex();
+        };
+        fallback.src = src;
+      };
+      img.src = src;
+    }
+
+    // Caneca 3D integrada
     const builtInMug = new THREE.Group();
     const outerMat = new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.22, metalness: 0.02 });
     const innerMat = new THREE.MeshStandardMaterial({ color: state.inner, roughness: 0.28, side: THREE.DoubleSide });
 
     const rOut = 1.25, rIn = 1.13, hMug = 2.15;
-    const outer = new THREE.Mesh(new THREE.CylinderGeometry(rOut, rOut * 0.97, hMug, 72, 1, true), outerMat);
+    const outerGeo = new THREE.CylinderGeometry(rOut, rOut * 0.97, hMug, 72, 1, true);
+    outerGeo.rotateY(Math.PI / 2);
+    const outer = new THREE.Mesh(outerGeo, outerMat);
     outer.position.y = hMug / 2;
     builtInMug.add(outer);
 
@@ -318,31 +535,54 @@
     scene.add(builtInMug);
     redrawTex();
 
-    // Carregamento opcional de .GLB
+    // GLB opcional
     const gltfLoader = new GLTFLoader();
     function loadGlbUrl(url, label) {
-      gltfLoader.load(
-        url,
-        (gltf) => {
-          scene.remove(activeModel);
-          activeModel = gltf.scene;
-          activeModel.traverse((child) => {
-            if (child.isMesh && child.material && child.material.name === 'Area_Estampa') {
-              const cloned = child.material.clone();
-              cloned.map = mapTex;
-              cloned.needsUpdate = true;
-              child.material = cloned;
-            }
-          });
-          scene.add(activeModel);
-          statusEl.textContent = `Modelo carregado: ${label}`;
-        },
-        undefined,
-        () => {
-          statusEl.textContent = 'Usando caneca 3D integrada (caneca.glb não encontrado na pasta).';
-        }
-      );
+      gltfLoader.load(url, (gltf) => {
+        scene.remove(activeModel);
+        activeModel = gltf.scene;
+        activeModel.traverse((child) => {
+          if (child.isMesh && child.material && child.material.name === 'Area_Estampa') {
+            const cloned = child.material.clone();
+            cloned.map = mapTex;
+            cloned.needsUpdate = true;
+            child.material = cloned;
+          }
+        });
+        scene.add(activeModel);
+        statusEl.textContent = `Modelo carregado: ${label}`;
+      }, undefined, () => {
+        statusEl.textContent = 'Usando caneca 3D integrada.';
+      });
     }
+
+    // Zoom
+    const zoomSlider = document.getElementById('zoomSlider');
+    const zoomVal = document.getElementById('zoomVal');
+    const zoomHudVal = document.getElementById('zoomHudVal');
+
+    function setZoomPercent(pct) {
+      const clamped = Math.max(45, Math.min(200, Math.round(pct)));
+      const targetDist = baseDist / (clamped / 100);
+      const dir = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
+      camera.position.copy(controls.target).addScaledVector(dir, targetDist);
+      zoomSlider.value = clamped;
+      zoomVal.textContent = clamped + '%';
+      zoomHudVal.textContent = clamped + '%';
+    }
+    function syncZoomUI() {
+      const dist = camera.position.distanceTo(controls.target);
+      const pct = Math.max(45, Math.min(200, Math.round((baseDist / dist) * 100)));
+      zoomSlider.value = pct;
+      zoomVal.textContent = pct + '%';
+      zoomHudVal.textContent = pct + '%';
+    }
+    zoomSlider.addEventListener('input', (e) => setZoomPercent(Number(e.target.value)));
+    document.getElementById('zoomInBtn').addEventListener('click', () => setZoomPercent(Number(zoomSlider.value) + 15));
+    document.getElementById('zoomOutBtn').addEventListener('click', () => setZoomPercent(Number(zoomSlider.value) - 15));
+    document.getElementById('panelZoomInBtn').addEventListener('click', () => setZoomPercent(Number(zoomSlider.value) + 15));
+    document.getElementById('panelZoomOutBtn').addEventListener('click', () => setZoomPercent(Number(zoomSlider.value) - 15));
+    controls.addEventListener('change', syncZoomUI);
 
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect();
@@ -353,27 +593,195 @@
     window.addEventListener('resize', resize);
     resize();
 
+    // Upload e URL da arte
     document.getElementById('artFile').addEventListener('change', (e) => {
       const f = e.target.files[0];
       if (!f) return;
-      const img = new Image();
-      img.onload = () => { state.img = img; redrawTex(); };
-      img.src = URL.createObjectURL(f);
+      const reader = new FileReader();
+      reader.onload = () => {
+        loadArtFromSrc(reader.result, f.name.replace(/\.[^.]+$/, ''));
+        document.getElementById('artNameInput').value = f.name.replace(/\.[^.]+$/, '');
+      };
+      reader.readAsDataURL(f);
     });
+    document.getElementById('loadUrlBtn').addEventListener('click', () => {
+      const url = document.getElementById('artUrlInput').value.trim();
+      if (!url) return;
+      loadArtFromSrc(url, 'Arte por link');
+      shareLinkInput.value = buildClientLink(url);
+    });
+
     document.getElementById('glbFile').addEventListener('change', (e) => {
       const f = e.target.files[0];
       if (f) loadGlbUrl(URL.createObjectURL(f), f.name);
     });
-    document.getElementById('artScale').addEventListener('input', (e) => {
-      state.scale = e.target.value / 100;
-      document.getElementById('scVal').textContent = e.target.value + '%';
+
+    function bindRange(id, outId, fn) {
+      const el = document.getElementById(id);
+      const out = document.getElementById(outId);
+      el.addEventListener('input', () => {
+        out.textContent = el.value + '%';
+        fn(Number(el.value));
+        redrawTex();
+      });
+    }
+    bindRange('artU', 'uVal', (v) => { state.u = v / 100; });
+    bindRange('artV', 'vVal', (v) => { state.v = v / 100; });
+    bindRange('artStart', 'startVal', (v) => { state.startPct = v / 100; });
+    bindRange('artEnd', 'endVal', (v) => { state.endPct = v / 100; });
+    bindRange('maxW', 'maxWVal', (v) => { state.maxW = v / 100; });
+    bindRange('maxH', 'maxHVal', (v) => { state.maxH = v / 100; });
+
+    document.getElementById('stretchChk').addEventListener('change', (e) => { state.stretchToFit = e.target.checked; redrawTex(); });
+    document.getElementById('applyStretchBtn').addEventListener('click', () => {
+      state.stretchToFit = true;
+      document.getElementById('stretchChk').checked = true;
+      state.u = 0; state.v = 0;
+      document.getElementById('artU').value = 0; document.getElementById('uVal').textContent = '0%';
+      document.getElementById('artV').value = 0; document.getElementById('vVal').textContent = '0%';
       redrawTex();
     });
-    document.getElementById('artU').addEventListener('input', (e) => {
-      state.u = e.target.value / 100;
-      document.getElementById('uVal').textContent = e.target.value + '%';
+    document.getElementById('guidesChk').addEventListener('change', (e) => { state.guides = e.target.checked; redrawTex(); });
+    document.getElementById('resetLimitsBtn').addEventListener('click', () => {
+      state.startPct = 0.06; state.endPct = 0.94; state.maxW = 1.0; state.maxH = 0.85; state.stretchToFit = true; state.u = 0; state.v = 0;
+      document.getElementById('artStart').value = 6; document.getElementById('startVal').textContent = '6%';
+      document.getElementById('artEnd').value = 94; document.getElementById('endVal').textContent = '94%';
+      document.getElementById('maxW').value = 100; document.getElementById('maxWVal').textContent = '100%';
+      document.getElementById('maxH').value = 85; document.getElementById('maxHVal').textContent = '85%';
+      document.getElementById('stretchChk').checked = true;
+      document.getElementById('artU').value = 0; document.getElementById('uVal').textContent = '0%';
+      document.getElementById('artV').value = 0; document.getElementById('vVal').textContent = '0%';
       redrawTex();
     });
+
+    // Galeria salva em localStorage + link para cliente
+    const STORAGE_KEY = 'graficacell_caneca_galeria_v1';
+    const galleryList = document.getElementById('galleryList');
+
+    function buildClientLink(src) {
+      const base = location.href.split('?')[0];
+      if (!src || src.startsWith('data:')) return '';
+      const params = new URLSearchParams({
+        arte: src,
+        start: Math.round(state.startPct * 100),
+        end: Math.round(state.endPct * 100),
+        maxH: Math.round(state.maxH * 100),
+        maxW: Math.round(state.maxW * 100),
+        stretch: state.stretchToFit ? '1' : '0'
+      });
+      return `${base}?${params.toString()}`;
+    }
+
+    function getGallery() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    function renderGallery() {
+      const items = getGallery();
+      galleryList.innerHTML = '';
+      if (!items.length) {
+        galleryList.innerHTML = '<div class="status">Nenhuma arte salva ainda.</div>';
+        return;
+      }
+      items.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'gallery-card';
+        card.innerHTML = `
+          <img src="${item.src}" alt="${item.name}" />
+          <div class="gallery-name">${item.name}</div>
+          <div class="gallery-actions">
+            <button class="btn small" data-load="${idx}" type="button">Ver</button>
+            <button class="btn secondary small" data-link="${idx}" type="button">Link</button>
+            <button class="btn secondary small" data-del="${idx}" type="button">×</button>
+          </div>
+        `;
+        card.querySelector('[data-load]').addEventListener('click', () => {
+          loadArtFromSrc(item.src, item.name);
+          state.startPct = item.startPct ?? 0.06;
+          state.endPct = item.endPct ?? 0.94;
+          state.maxH = item.maxH ?? 0.85;
+          state.maxW = item.maxW ?? 1.0;
+          state.stretchToFit = item.stretchToFit ?? true;
+          shareLinkInput.value = buildClientLink(item.src);
+          redrawTex();
+        });
+        card.querySelector('[data-link]').addEventListener('click', () => {
+          const link = buildClientLink(item.src);
+          if (!link) {
+            galleryStatus.textContent = 'Essa arte foi enviada do computador (data URL). Hospede em link HTTPS para gerar link da cliente.';
+            return;
+          }
+          shareLinkInput.value = link;
+          navigator.clipboard?.writeText(link);
+          galleryStatus.textContent = 'Link da cliente copiado!';
+        });
+        card.querySelector('[data-del]').addEventListener('click', () => {
+          const next = getGallery().filter((_, i) => i !== idx);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          renderGallery();
+        });
+        galleryList.appendChild(card);
+      });
+    }
+
+    document.getElementById('saveGalleryBtn').addEventListener('click', () => {
+      if (!state.artSrc) {
+        galleryStatus.textContent = 'Envie uma imagem ou cole um link antes de salvar.';
+        return;
+      }
+      const name = document.getElementById('artNameInput').value.trim() || state.artName || 'Arte';
+      const items = getGallery();
+      items.unshift({
+        name,
+        src: state.artSrc,
+        startPct: state.startPct,
+        endPct: state.endPct,
+        maxH: state.maxH,
+        maxW: state.maxW,
+        stretchToFit: state.stretchToFit
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 24)));
+        const link = buildClientLink(state.artSrc);
+        shareLinkInput.value = link || '(Imagem local salva no navegador)';
+        galleryStatus.textContent = link ? 'Salvo na galeria e link pronto!' : 'Salvo na galeria local.';
+        renderGallery();
+      } catch {
+        galleryStatus.textContent = 'Imagem muito grande para o localStorage. Use um link HTTPS.';
+      }
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      if (!shareLinkInput.value) return;
+      navigator.clipboard?.writeText(shareLinkInput.value);
+      galleryStatus.textContent = 'Link copiado!';
+    });
+
+    // Carrega parâmetros da URL se a cliente abriu um link compartilhado
+    const qp = new URLSearchParams(location.search);
+    if (qp.get('arte')) {
+      if (qp.get('start')) state.startPct = Number(qp.get('start')) / 100;
+      if (qp.get('end')) state.endPct = Number(qp.get('end')) / 100;
+      if (qp.get('maxH')) state.maxH = Number(qp.get('maxH')) / 100;
+      if (qp.get('maxW')) state.maxW = Number(qp.get('maxW')) / 100;
+      if (qp.get('stretch')) state.stretchToFit = qp.get('stretch') === '1';
+      state.guides = false;
+      document.getElementById('guidesChk').checked = false;
+      document.getElementById('artStart').value = Math.round(state.startPct * 100);
+      document.getElementById('startVal').textContent = Math.round(state.startPct * 100) + '%';
+      document.getElementById('artEnd').value = Math.round(state.endPct * 100);
+      document.getElementById('endVal').textContent = Math.round(state.endPct * 100) + '%';
+      document.getElementById('maxH').value = Math.round(state.maxH * 100);
+      document.getElementById('maxHVal').textContent = Math.round(state.maxH * 100) + '%';
+      document.getElementById('maxW').value = Math.round(state.maxW * 100);
+      document.getElementById('maxWVal').textContent = Math.round(state.maxW * 100) + '%';
+      document.getElementById('stretchChk').checked = state.stretchToFit;
+      loadArtFromSrc(qp.get('arte'), 'Arte da cliente');
+    }
+
+    renderGallery();
+
     document.getElementById('txtInput').addEventListener('input', (e) => { state.text = e.target.value; redrawTex(); });
     document.getElementById('mirrorChk').addEventListener('change', (e) => { state.mirror = e.target.checked; redrawTex(); });
     document.getElementById('bodyColor').addEventListener('input', (e) => { state.body = e.target.value; redrawTex(); });
@@ -384,15 +792,21 @@
     });
     document.getElementById('spinChk').addEventListener('change', (e) => { controls.autoRotate = e.target.checked; });
     document.getElementById('resetBtn').addEventListener('click', () => {
-      camera.position.set(0, 1.35, 6.2);
+      camera.position.set(0, 1.35, baseDist);
       controls.target.set(0, 0.95, 0);
+      syncZoomUI();
     });
     document.getElementById('exportBtn').addEventListener('click', () => {
+      const prevGuides = state.guides;
+      state.guides = false;
+      redrawTex();
       renderer.render(scene, camera);
       const a = document.createElement('a');
       a.download = 'mockup-caneca-3d.png';
       a.href = canvas.toDataURL('image/png');
       a.click();
+      state.guides = prevGuides;
+      redrawTex();
     });
 
     (function animate() {
