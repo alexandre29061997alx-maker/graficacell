@@ -171,7 +171,7 @@
     .drawer-card input[type="text"] { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 13px; color: var(--text); background: var(--surface-2); }
     .drawer-card label { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
 
-    /* FAIXA DE ATALHOS CIRCULARES (INSPIRADA NA 2ª TELA) */
+    /* FAIXA DE ATALHOS CIRCULARES */
     .story-strip {
       max-width: 1200px;
       width: 100%;
@@ -268,7 +268,7 @@
     .gallery-card img { width: 100%; height: 68px; object-fit: cover; border-radius: 8px; }
     .status { font-size: 11px; color: var(--muted); line-height: 1.35; }
 
-    /* LISTA POPULAR (INSPIRADA NA 2ª TELA) */
+    /* LISTA POPULAR */
     .popular-list { display: flex; flex-direction: column; gap: 10px; }
     .popular-item {
       background: rgba(255,255,255,0.16);
@@ -486,6 +486,7 @@
                   <input id="glbFile" class="hidden-file" type="file" accept=".glb,.gltf" />
                   <label><input id="spinChk" type="checkbox" checked /> Giro automático 360°</label>
                   <button id="exportBtn" class="btn" type="button">Baixar Mockup PNG</button>
+                  <button id="shareEpsonMugBtn" class="btn ok" type="button">Compartilhar p/ Epson</button>
                   <button id="resetBtn" class="btn secondary" type="button">Centrar câmara</button>
                   <div id="status" class="status">Costura alinhada na alça.</div>
                 </div>
@@ -536,6 +537,7 @@
               <button class="btn secondary" id="centerBtn3x4" disabled type="button">Centrar</button>
               <button class="btn ok" id="downloadBtn3x4" disabled type="button">Guardar PNG</button>
             </div>
+            <button class="btn ok" id="shareEpson3x4Btn" disabled type="button">Compartilhar p/ Epson</button>
             <button class="btn warn" id="printBtn3x4" disabled type="button">Imprimir 10×15 (Epson L3250)</button>
           </div>
 
@@ -635,6 +637,59 @@
     }
     readDataUrl(document.getElementById('quickBgFile'), (url) => saveTheme({ bgImage: url }));
     readDataUrl(document.getElementById('quickLogoFile'), (url) => saveTheme({ logoImage: url }));
+
+    // Compartilhar no Android (aba de aplicativos -> Epson iPrint + fallback)
+    async function shareCanvasToEpson(canvasEl, filename, statusEl) {
+      try {
+        const blob = await new Promise((resolve) => canvasEl.toBlob(resolve, 'image/png'));
+        if (!blob) return;
+
+        // Ponte nativa opcional se o HTML rodar dentro de um APK com JavascriptInterface
+        if (window.AndroidBridge && typeof window.AndroidBridge.shareImageToEpson === 'function') {
+          const dataUrl = canvasEl.toDataURL('image/png');
+          window.AndroidBridge.shareImageToEpson(filename, dataUrl);
+          if (statusEl) statusEl.textContent = 'Enviado para a ponte Android da Epson.';
+          return;
+        }
+
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: filename,
+            text: 'Enviar para Epson iPrint'
+          });
+          if (statusEl) statusEl.textContent = 'Menu aberto: selecione o app da Epson.';
+          return;
+        }
+
+        const isAndroid = /Android/i.test(navigator.userAgent || '');
+        if (isAndroid) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          // Fallback de tentativa de abrir o pacote Epson iPrint no Android
+          window.location.href = 'intent:#Intent;package=com.epson.iprojectable;action=android.intent.action.MAIN;end';
+          if (statusEl) statusEl.textContent = 'PNG salvo. Se o Epson iPrint não abrir, abra-o e escolha a imagem.';
+          return;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        if (statusEl) statusEl.textContent = 'PNG baixado para envio ao app da Epson.';
+      } catch (err) {
+        if (err?.name !== 'AbortError' && statusEl) {
+          statusEl.textContent = 'Não foi possível abrir o compartilhamento neste dispositivo.';
+        }
+      }
+    }
 
     // Pesquisa rápida sincroniza texto na caneca
     document.getElementById('quickSearchInput').oninput = (e) => {
@@ -785,6 +840,11 @@
     document.getElementById('spinChk').onchange = (e) => { controls.autoRotate = e.target.checked; };
     document.getElementById('resetBtn').onclick = () => { camera.position.set(0, 1.35, baseDist); controls.target.set(0, 0.95, 0); syncZoomUI(); };
     document.getElementById('exportBtn').onclick = () => { const g = state.guides; state.guides = false; redrawTex(); renderer.render(scene, camera); const a = document.createElement('a'); a.download = 'mockup-caneca-3d.png'; a.href = canvas.toDataURL('image/png'); a.click(); state.guides = g; redrawTex(); };
+    document.getElementById('shareEpsonMugBtn').onclick = () => {
+      const g = state.guides; state.guides = false; redrawTex(); renderer.render(scene, camera);
+      shareCanvasToEpson(canvas, 'mockup-caneca-3d.png', document.getElementById('status'));
+      state.guides = g; redrawTex();
+    };
 
     const GAL_KEY = 'graficacell_gal_azul_v1', galleryList = document.getElementById('galleryList'), galleryStatus = document.getElementById('galleryStatus'), shareLinkInput = document.getElementById('shareLinkInput');
     function getGal() { try { return JSON.parse(localStorage.getItem(GAL_KEY) || '[]'); } catch { return []; } }
@@ -819,7 +879,7 @@
     function load3x4(src, isOrig = true) {
       const im = new Image(); im.onload = () => {
         if (isOrig) origImg = im; curImg = im;
-        ['zoomRange3x4','centerBtn3x4','downloadBtn3x4','printBtn3x4','whiteBgBtn','restoreBtn'].forEach((id) => (document.getElementById(id).disabled = false));
+        ['zoomRange3x4','centerBtn3x4','downloadBtn3x4','shareEpson3x4Btn','printBtn3x4','whiteBgBtn','restoreBtn'].forEach((id) => (document.getElementById(id).disabled = false));
         baseScale = Math.max(PW / im.width, PH / im.height); scale = 1; zoomR.value = 1; document.getElementById('zoomVal3x4').textContent = '100%';
         ox = (PW - im.width * baseScale) / 2; oy = (PH - im.height * baseScale) / 2; render3x4();
       }; im.src = src;
@@ -857,6 +917,9 @@
     cropCanvas.onpointermove = (e) => { if (!drag || !curImg) return; const r = cropCanvas.getBoundingClientRect(); ox = (e.clientX - r.left) * (PW / r.width) - sx; oy = (e.clientY - r.top) * (PH / r.height) - sy; render3x4(); };
     cropCanvas.onpointerup = (e) => { drag = false; cropCanvas.releasePointerCapture(e.pointerId); };
     document.getElementById('downloadBtn3x4').onclick = () => { const a = document.createElement('a'); a.download = '8-fotos-3x4-10x15.png'; a.href = sheetCanvas.toDataURL('image/png'); a.click(); };
+    document.getElementById('shareEpson3x4Btn').onclick = () => {
+      shareCanvasToEpson(sheetCanvas, '8-fotos-3x4-10x15.png', document.getElementById('aiStatus'));
+    };
     document.getElementById('printBtn3x4').onclick = () => { const img = document.getElementById('printImg'); img.src = sheetCanvas.toDataURL('image/png'); img.onload = () => window.print(); };
     render3x4();
   </script>
