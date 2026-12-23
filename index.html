@@ -1,201 +1,10 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mockup 3D Caneca 360° — Galeria & Limites</title>
-  <style>
-    :root {
-      --bg: #0f1115;
-      --panel: #171a21;
-      --panel-2: #1f242e;
-      --text: #eef2f7;
-      --muted: #9aa4b2;
-      --accent: #3b82f6;
-      --ok: #10b981;
-      --border: #2b313e;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      overflow: hidden;
-    }
-    .app {
-      display: grid;
-      grid-template-columns: 1fr 370px;
-      height: 100vh;
-    }
-    .viewport {
-      position: relative;
-      background: radial-gradient(circle at 50% 35%, #2a303d 0%, #0f1115 75%);
-    }
-    canvas#canvas3d {
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: grab;
-    }
-    canvas#canvas3d:active { cursor: grabbing; }
-    .zoom-bar {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(23, 26, 33, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 10px;
-    }
-    .zoom-bar button {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 18px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .zoom-bar span { font-size: 12px; min-width: 44px; text-align: center; }
-    .controls {
-      background: var(--panel);
-      border-left: 1px solid var(--border);
-      padding: 14px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    h1 { font-size: 15px; margin: 0; }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      background: var(--panel-2);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .tab-btn {
-      padding: 8px 4px;
-      border-radius: 7px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn.active { background: var(--accent); color: #fff; }
-    .tab-panel { display: none; flex-direction: column; gap: 10px; }
-    .tab-panel.active { display: flex; }
-    .section {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .title {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    label {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    input[type="range"], input[type="text"], input[type="url"], input[type="color"] { width: 100%; }
-    input[type="range"] { accent-color: var(--accent); }
-    input[type="text"], input[type="url"] {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px;
-      font-size: 12px;
-    }
-    input[type="color"] {
-      height: 30px;
-      width: 72px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-    }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 9px;
-      font-weight: 600;
-      font-size: 12px;
-      cursor: pointer;
-      text-align: center;
-      display: block;
-    }
-    .btn.ok { background: var(--ok); }
-    .btn.secondary {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    .btn.small { padding: 6px 8px; font-size: 11px; }
-    input[type="file"] { display: none; }
-    .status { font-size: 11px; color: var(--muted); line-height: 1.4; }
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .gallery-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .gallery-card img {
-      width: 100%;
-      height: 76px;
-      object-fit: cover;
-      border-radius: 6px;
-      background: #0b0d11;
-    }
-    .gallery-name {
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .gallery-actions {
-      display: flex;
-      gap: 4px;
-    }
-    @media (max-width: 900px) {
-      .app { grid-template-columns: 1fr; grid-template-rows: 52vh 1fr; overflow: auto; }
-      html, body { overflow: auto; }
-    }
-  </style>
+  <title>Estúdio GraficaCell — UI Azul</title>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
   <script type="importmap">
     {
       "imports": {
@@ -204,121 +13,550 @@
       }
     }
   </script>
+  <style>
+    :root {
+      --sky: #38bdf8;
+      --sky-deep: #0ea5e9;
+      --bg: #93dcff;
+      --bg-image: none;
+      --bg-overlay: rgba(147, 220, 255, 0.35);
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #29b6f6;
+      --accent-text: #ffffff;
+      --border: #dbeafe;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #ec4899;
+      --radius-card: 22px;
+      --radius-btn: 14px;
+      --shadow: 0 12px 28px rgba(14, 116, 144, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .shell {
+      min-height: 100vh;
+      background: var(--bg-overlay);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 76px;
+    }
+
+    /* TOPO AZUL ESTILO MOCKUP */
+    .hero-header {
+      background: linear-gradient(135deg, var(--sky) 0%, var(--sky-deep) 100%);
+      color: #fff;
+      padding: 18px 20px 26px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: var(--shadow);
+    }
+    .hero-top {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 52px; height: 52px; border-radius: 50%;
+      object-fit: cover; background: #fff; border: 3px solid rgba(255,255,255,0.75);
+      display: none;
+    }
+    .brand-logo.has-img { display: block; }
+    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 13px; opacity: 0.92; }
+
+    .search-row {
+      max-width: 1200px;
+      margin: 14px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-pill {
+      flex: 1;
+      min-width: 220px;
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.16);
+    }
+    .search-pill input {
+      border: none; outline: none; width: 100%; font-size: 14px; color: var(--text); background: transparent;
+    }
+
+    .btn, button.ui-btn {
+      border: none;
+      border-radius: var(--radius-btn);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 14px rgba(14, 165, 233, 0.2);
+    }
+    .btn.secondary, .ui-btn.secondary {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .btn.ok { background: var(--ok); color: #fff; }
+    .btn.warn { background: var(--warn); color: #0f172a; }
+    .btn.purple { background: var(--purple); color: #fff; }
+    .btn.small { padding: 6px 10px; font-size: 11px; border-radius: 10px; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    input[type="file"].hidden-file { display: none; }
+
+    /* BARRA DE APARÊNCIA EDITÁVEL NA TELA INICIAL */
+    .quick-bar {
+      max-width: 1200px;
+      width: 100%;
+      margin: 14px auto 0;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .quick-bar label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 600; cursor: pointer; }
+    .quick-bar input[type="color"] { width: 28px; height: 24px; border: 1px solid var(--border); border-radius: 6px; background: transparent; cursor: pointer; }
+    .quick-bar select { border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; background: var(--surface-2); color: var(--text); }
+
+    .drawer {
+      display: none;
+      max-width: 1200px;
+      width: 100%;
+      margin: 10px auto 0;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .drawer.open { display: grid; }
+    .drawer-card {
+      background: var(--surface); border-radius: var(--radius-card); padding: 14px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .drawer-card strong { font-size: 12px; text-transform: uppercase; color: var(--sky-deep); }
+    .drawer-card input[type="text"], .drawer-card input[type="range"] { width: 100%; }
+    .drawer-card input[type="text"] { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 13px; color: var(--text); background: var(--surface-2); }
+    .drawer-card label { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+
+    /* FAIXA DE ATALHOS CIRCULARES (INSPIRADA NA 2ª TELA) */
+    .story-strip {
+      max-width: 1200px;
+      width: 100%;
+      margin: 14px auto 0;
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .story-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; background: none; border: none; color: var(--text); font-size: 12px; font-weight: 600; }
+    .story-circle {
+      width: 58px; height: 58px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 22px; color: #fff;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+    }
+
+    /* CONTEÚDO PRINCIPAL */
+    .main-wrap { max-width: 1200px; width: 100%; margin: 14px auto 0; padding: 0 4px; flex: 1; }
+    .module { display: none; }
+    .module.active { display: block; }
+
+    .blue-hub {
+      background: linear-gradient(180deg, var(--sky) 0%, var(--sky-deep) 100%);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      color: #fff;
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .tile-card {
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-card);
+      padding: 18px 14px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .tile-icon {
+      width: 56px; height: 56px; border-radius: 16px;
+      display: grid; place-items: center; font-size: 26px; background: var(--surface-2);
+    }
+    .tile-card h3 { font-size: 14px; font-weight: 800; }
+    .tile-card p { font-size: 12px; color: var(--muted); }
+
+    /* CANECA 3D */
+    .mug-grid { display: grid; grid-template-columns: 1fr 360px; gap: 16px; align-items: start; }
+    .viewport {
+      position: relative;
+      height: 520px;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, #bae6fd 80%);
+      box-shadow: var(--shadow);
+    }
+    canvas#canvas3d { width: 100%; height: 100%; display: block; cursor: grab; }
+    .zoom-hud {
+      position: absolute; top: 12px; right: 12px;
+      background: rgba(255,255,255,0.92); border-radius: 999px; padding: 6px 10px;
+      display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow);
+    }
+    .zoom-hud button { width: 28px; height: 28px; border-radius: 50%; padding: 0; }
+    .zoom-hud span { font-size: 12px; font-weight: 700; min-width: 42px; text-align: center; }
+
+    .panel-card {
+      background: var(--surface); color: var(--text);
+      border-radius: var(--radius-card); padding: 16px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--surface-2); padding: 5px; border-radius: 14px; }
+    .sub-tab { border: none; background: transparent; color: var(--muted); padding: 7px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .sub-tab.active { background: var(--accent); color: var(--accent-text); }
+    .sub-panel { display: none; flex-direction: column; gap: 10px; }
+    .sub-panel.active { display: flex; }
+    .section-box { background: var(--surface-2); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .section-box label { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .section-box input[type="text"], .section-box input[type="url"] { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 8px; font-size: 12px; background: #fff; color: var(--text); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .gallery-card { background: #fff; border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
+    .gallery-card img { width: 100%; height: 68px; object-fit: cover; border-radius: 8px; }
+    .status { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+    /* LISTA POPULAR (INSPIRADA NA 2ª TELA) */
+    .popular-list { display: flex; flex-direction: column; gap: 10px; }
+    .popular-item {
+      background: rgba(255,255,255,0.16);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .play-dot { width: 34px; height: 34px; border-radius: 50%; background: var(--warn); color: #fff; display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+
+    /* MÓDULO 3X4 */
+    .grid-3x4 { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+    #cropCanvas { width: 210px; height: 280px; margin: 0 auto; display: block; border: 2px dashed var(--sky); border-radius: 14px; background: #fff; cursor: grab; touch-action: none; }
+    #sheetCanvas { max-width: 100%; height: auto; background: #fff; border-radius: 12px; }
+    .sheet-box { background: var(--surface-2); border-radius: 16px; padding: 12px; display: flex; justify-content: center; }
+
+    /* BARRA INFERIOR FIXA */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 10px 8px;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+    }
+    .nav-item { border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-item.active { color: var(--sky-deep); }
+
+    #printOnly { display: none; }
+    @media (max-width: 920px) {
+      .mug-grid, .grid-3x4 { grid-template-columns: 1fr; }
+      .viewport { height: 360px; }
+    }
+    @media print {
+      @page { size: 150mm 100mm; margin: 0mm; }
+      html, body { width: 150mm !important; height: 100mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: hidden !important; }
+      .no-print { display: none !important; }
+      #printOnly { display: block !important; position: fixed; top: 0; left: 0; width: 150mm; height: 100mm; }
+      #printOnly img { width: 150mm; height: 100mm; display: block; }
+    }
+  </style>
 </head>
 <body>
-  <div class="app">
-    <div class="viewport">
-      <canvas id="canvas3d"></canvas>
-      <div class="zoom-bar">
-        <button id="zoomOutBtn" type="button">−</button>
-        <span id="zoomHudVal">100%</span>
-        <button id="zoomInBtn" type="button">+</button>
+  <div class="shell no-print">
+    <header class="hero-header">
+      <div class="hero-top">
+        <div class="brand">
+          <img id="brandLogoImg" class="brand-logo" alt="Logo" />
+          <div>
+            <div id="brandTitleText" class="brand-title">Olá, o que vamos produzir hoje?</div>
+            <div id="brandSubText" class="brand-sub">Estúdio GraficaCell • Canecas 3D 360° &amp; Fotos 3×4</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn secondary" data-mode="mug" type="button">Caneca 3D</button>
+          <button class="btn secondary" data-mode="photo3x4" type="button">Fotos 3×4</button>
+          <button id="toggleDrawerBtn" class="btn secondary" type="button">Personalizar</button>
+        </div>
       </div>
+
+      <div class="search-row">
+        <div class="search-pill">
+          <span>🔍</span>
+          <input id="quickSearchInput" type="text" placeholder="Pesquisar atalho ou texto para estampa..." />
+        </div>
+      </div>
+    </header>
+
+    <!-- BARRA RÁPIDA DE APARÊNCIA NA TELA INICIAL -->
+    <div class="quick-bar">
+      <label>Fundo <input id="quickBgColor" type="color" value="#93dcff" /></label>
+      <label>Botões <input id="quickAccentColor" type="color" value="#29b6f6" /></label>
+      <label>Estilo botões
+        <select id="quickBtnStyle">
+          <option value="rounded">Arredondado</option>
+          <option value="pill">Pílula</option>
+          <option value="square">Reto</option>
+        </select>
+      </label>
+      <label class="btn secondary small" for="quickBgFile">Foto de fundo</label>
+      <input id="quickBgFile" class="hidden-file" type="file" accept="image/*" />
+      <label class="btn secondary small" for="quickLogoFile">Logo</label>
+      <input id="quickLogoFile" class="hidden-file" type="file" accept="image/*" />
+      <button id="clearBgBtn" class="btn secondary small" type="button">Limpar fundo</button>
     </div>
 
-    <aside class="controls">
-      <h1>Mockup Caneca 3D</h1>
-
-      <div class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="tab-arte" type="button">Arte</button>
-        <button class="tab-btn" data-tab="tab-limites" type="button">Limites</button>
-        <button class="tab-btn" data-tab="tab-galeria" type="button">Galeria</button>
-        <button class="tab-btn" data-tab="tab-cena" type="button">Export</button>
+    <!-- GAVETA COMPLETA -->
+    <section id="customizerDrawer" class="drawer">
+      <div class="drawer-card">
+        <strong>Cabeçalho &amp; Logo</strong>
+        <input id="cfgTitle" type="text" placeholder="Título do cabeçalho" />
+        <input id="cfgSubtitle" type="text" placeholder="Subtítulo" />
+        <button id="clearLogoBtn" class="btn secondary small" type="button">Remover logo</button>
       </div>
+      <div class="drawer-card">
+        <strong>Cores do App</strong>
+        <label>Cartões <input id="cfgPanelColor" type="color" value="#ffffff" /></label>
+        <label>Texto <input id="cfgTextColor" type="color" value="#1e293b" /></label>
+        <label>Texto botões <input id="cfgAccentText" type="color" value="#ffffff" /></label>
+      </div>
+      <div class="drawer-card">
+        <strong>Fundo &amp; Opacidade</strong>
+        <label>Véu do fundo <span id="overlayVal">35%</span></label>
+        <input id="cfgOverlay" type="range" min="0" max="90" value="35" />
+        <button id="resetThemeBtn" class="btn secondary small" type="button">Restaurar padrão</button>
+      </div>
+    </section>
 
-      <!-- ABA ARTE -->
-      <div id="tab-arte" class="tab-panel active">
-        <div class="section">
-          <div class="title">Estampa &amp; Texto</div>
-          <label class="btn" for="artFile">Enviar estampa (PNG / JPG)</label>
-          <input id="artFile" type="file" accept="image/*" />
-          <input id="artUrlInput" type="url" placeholder="Ou cole o link direto da imagem (https://...)" />
-          <button id="loadUrlBtn" class="btn secondary" type="button">Carregar imagem do link</button>
+    <!-- FAIXA DE ATALHOS CIRCULARES -->
+    <section class="story-strip">
+      <button class="story-item" data-mode="mug" type="button">
+        <span class="story-circle" style="background:#f59e0b;">☕</span>
+        <span>Caneca 3D</span>
+      </button>
+      <button class="story-item" data-mode="photo3x4" type="button">
+        <span class="story-circle" style="background:#ec4899;">🪪</span>
+        <span>3×4 Rápido</span>
+      </button>
+      <label class="story-item" for="artFile">
+        <span class="story-circle" style="background:#0ea5e9;">🎨</span>
+        <span>Estampa</span>
+      </label>
+      <label class="story-item" for="photoInput">
+        <span class="story-circle" style="background:#10b981;">📷</span>
+        <span>Foto 10×15</span>
+      </label>
+    </section>
 
-          <label>Posição horizontal <span id="uVal">0%</span></label>
-          <input id="artU" type="range" min="-100" max="100" value="0" />
-          <label>Posição vertical <span id="vVal">0%</span></label>
-          <input id="artV" type="range" min="-60" max="60" value="0" />
-          <input id="txtInput" type="text" placeholder="Texto na caneca..." />
-          <label><input id="mirrorChk" type="checkbox" style="width:auto" /> Espelhar para sublimação</label>
-        </div>
-
-        <div class="section">
-          <div class="title">Zoom da Câmera</div>
-          <div class="row">
-            <button id="panelZoomOutBtn" class="btn secondary" type="button">− Zoom</button>
-            <button id="panelZoomInBtn" class="btn secondary" type="button">+ Zoom</button>
+    <main class="main-wrap">
+      <!-- MÓDULO CANECA 3D -->
+      <section id="mod-mug" class="module active">
+        <div class="blue-hub">
+          <div class="hub-grid">
+            <div class="tile-card"><div class="tile-icon">☕</div><h3>Mockup 360°</h3><p>Giro livre e costura alinhada na alça.</p></div>
+            <div class="tile-card"><div class="tile-icon">📐</div><h3>Limites &amp; Altura</h3><p>Controle início, fim e esticamento.</p></div>
+            <div class="tile-card"><div class="tile-icon">🗂️</div><h3>Galeria Local</h3><p>Guarda artes e gera link HTTPS.</p></div>
           </div>
-          <label>Zoom <span id="zoomVal">100%</span></label>
-          <input id="zoomSlider" type="range" min="45" max="200" value="100" />
-        </div>
-      </div>
 
-      <!-- ABA LIMITES -->
-      <div id="tab-limites" class="tab-panel">
-        <div class="section">
-          <div class="title">Início e Fim na Caneca</div>
-          <label>Início da arte (após alça) <span id="startVal">6%</span></label>
-          <input id="artStart" type="range" min="0" max="45" value="6" />
-          <label>Fim da arte (antes da alça) <span id="endVal">94%</span></label>
-          <input id="artEnd" type="range" min="55" max="100" value="94" />
-          <label><input id="guidesChk" type="checkbox" style="width:auto" checked /> Mostrar linhas guias</label>
-        </div>
+          <div class="mug-grid">
+            <div class="viewport">
+              <canvas id="canvas3d"></canvas>
+              <div class="zoom-hud">
+                <button id="zoomOutBtn" class="ui-btn" type="button">−</button>
+                <span id="zoomHudVal">100%</span>
+                <button id="zoomInBtn" class="ui-btn" type="button">+</button>
+              </div>
+            </div>
 
-        <div class="section">
-          <div class="title">Limite de Altura &amp; Esticamento</div>
-          <label>Limite de altura da arte <span id="maxHVal">85%</span></label>
-          <input id="maxH" type="range" min="20" max="100" value="85" />
-          <label>Largura máxima na faixa <span id="maxWVal">100%</span></label>
-          <input id="maxW" type="range" min="20" max="100" value="100" />
-          <label><input id="stretchChk" type="checkbox" style="width:auto" checked /> Esticar arte para caber na caneca</label>
-          <div class="row">
-            <button id="applyStretchBtn" class="btn ok" type="button">Esticar agora</button>
-            <button id="resetLimitsBtn" class="btn secondary" type="button">Padrão</button>
+            <aside class="panel-card">
+              <div class="sub-tabs">
+                <button class="sub-tab active" data-tab="tab-arte" type="button">Arte</button>
+                <button class="sub-tab" data-tab="tab-limites" type="button">Limites</button>
+                <button class="sub-tab" data-tab="tab-galeria" type="button">Galeria</button>
+                <button class="sub-tab" data-tab="tab-cena" type="button">Export</button>
+              </div>
+
+              <div id="tab-arte" class="sub-panel active">
+                <div class="section-box">
+                  <label class="btn" for="artFile">Enviar estampa (PNG / JPG)</label>
+                  <input id="artFile" class="hidden-file" type="file" accept="image/*" />
+                  <input id="artUrlInput" type="url" placeholder="Ou cole o link (https://...)" />
+                  <button id="loadUrlBtn" class="btn secondary" type="button">Carregar link</button>
+                  <label>Posição X <span id="uVal">0%</span></label>
+                  <input id="artU" type="range" min="-100" max="100" value="0" />
+                  <label>Posição Y <span id="vVal">0%</span></label>
+                  <input id="artV" type="range" min="-60" max="60" value="0" />
+                  <input id="txtInput" type="text" placeholder="Texto na caneca..." />
+                  <label><input id="mirrorChk" type="checkbox" /> Espelhar sublimação</label>
+                </div>
+                <div class="section-box">
+                  <div class="row">
+                    <button id="panelZoomOutBtn" class="btn secondary" type="button">− Zoom</button>
+                    <button id="panelZoomInBtn" class="btn secondary" type="button">+ Zoom</button>
+                  </div>
+                  <label>Zoom <span id="zoomVal">100%</span></label>
+                  <input id="zoomSlider" type="range" min="45" max="200" value="100" />
+                </div>
+              </div>
+
+              <div id="tab-limites" class="sub-panel">
+                <div class="section-box">
+                  <label>Início <span id="startVal">6%</span></label>
+                  <input id="artStart" type="range" min="0" max="45" value="6" />
+                  <label>Fim <span id="endVal">94%</span></label>
+                  <input id="artEnd" type="range" min="55" max="100" value="94" />
+                  <label>Altura máx. <span id="maxHVal">85%</span></label>
+                  <input id="maxH" type="range" min="20" max="100" value="85" />
+                  <label>Largura máx. <span id="maxWVal">100%</span></label>
+                  <input id="maxW" type="range" min="20" max="100" value="100" />
+                  <label><input id="guidesChk" type="checkbox" checked /> Linhas guias</label>
+                  <label><input id="stretchChk" type="checkbox" checked /> Esticar na faixa</label>
+                  <div class="row">
+                    <button id="applyStretchBtn" class="btn ok" type="button">Esticar</button>
+                    <button id="resetLimitsBtn" class="btn secondary" type="button">Padrão</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="tab-galeria" class="sub-panel">
+                <div class="section-box">
+                  <input id="artNameInput" type="text" placeholder="Nome da arte" />
+                  <button id="saveGalleryBtn" class="btn ok" type="button">Guardar + Gerar link</button>
+                  <input id="shareLinkInput" type="text" readonly placeholder="Link da cliente..." />
+                  <button id="copyLinkBtn" class="btn secondary" type="button">Copiar link</button>
+                  <div id="galleryStatus" class="status">Artes locais ficam neste navegador.</div>
+                  <div id="galleryList" class="gallery-grid"></div>
+                </div>
+              </div>
+
+              <div id="tab-cena" class="sub-panel">
+                <div class="section-box">
+                  <label>Cor externa <input id="bodyColor" type="color" value="#f8fafc" /></label>
+                  <label>Alça e interior <input id="innerColor" type="color" value="#e2e8f0" /></label>
+                  <label class="btn secondary" for="glbFile">Carregar caneca.glb</label>
+                  <input id="glbFile" class="hidden-file" type="file" accept=".glb,.gltf" />
+                  <label><input id="spinChk" type="checkbox" checked /> Giro automático 360°</label>
+                  <button id="exportBtn" class="btn" type="button">Baixar Mockup PNG</button>
+                  <button id="resetBtn" class="btn secondary" type="button">Centrar câmara</button>
+                  <div id="status" class="status">Costura alinhada na alça.</div>
+                </div>
+              </div>
+            </aside>
           </div>
-          <div class="status">Com "Esticar arte" ativo, a imagem respeita o limite de altura e preenche a largura da faixa sem cortar por cima.</div>
-        </div>
-      </div>
 
-      <!-- ABA GALERIA -->
-      <div id="tab-galeria" class="tab-panel">
-        <div class="section">
-          <div class="title">Salvar Arte na Galeria</div>
-          <input id="artNameInput" type="text" placeholder="Nome da arte (ex: Caneca Mãe)" />
-          <button id="saveGalleryBtn" class="btn ok" type="button">Salvar na Galeria + Gerar Link</button>
-          <input id="shareLinkInput" type="text" readonly placeholder="Link da cliente aparecerá aqui..." />
-          <button id="copyLinkBtn" class="btn secondary" type="button">Copiar link da arte</button>
-          <div id="galleryStatus" class="status">Links HTTPS funcionam direto para a cliente; imagens locais ficam salvas neste navegador.</div>
+          <div style="margin-top:18px;">
+            <h3 style="margin-bottom:10px; font-size:15px;">Fluxos rápidos do balcão</h3>
+            <div class="popular-list">
+              <div class="popular-item" onclick="document.querySelector('[data-mode=mug]').click()">
+                <span class="play-dot">▶</span>
+                <div><strong>Caneca 3D 360°</strong><div style="font-size:12px; opacity:0.9;">Pré-visualização para aprovação do cliente antes da prensa.</div></div>
+              </div>
+              <div class="popular-item" onclick="document.querySelector('[data-mode=photo3x4]').click()">
+                <span class="play-dot" style="background:#38bdf8;">▶</span>
+                <div><strong>Folha 10×15 cm (8 fotos 3×4)</strong><div style="font-size:12px; opacity:0.9;">Fundo branco com IA e impressão direta na Epson L3250.</div></div>
+              </div>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <div class="section">
-          <div class="title">Artes Salvas</div>
-          <div id="galleryList" class="gallery-grid"></div>
-        </div>
-      </div>
+      <!-- MÓDULO FOTOS 3X4 -->
+      <section id="mod-photo3x4" class="module">
+        <div class="grid-3x4">
+          <div class="panel-3x4 panel-card">
+            <h2>1. Foto do Notebook</h2>
+            <label class="btn" for="photoInput">Escolher imagem</label>
+            <input id="photoInput" class="hidden-file" type="file" accept="image/*" />
+            <div id="fileInfo" class="status">Nenhum ficheiro selecionado.</div>
 
-      <!-- ABA EXPORT -->
-      <div id="tab-cena" class="tab-panel">
-        <div class="section">
-          <div class="title">Cores da Caneca</div>
-          <label>Cor externa <input id="bodyColor" type="color" value="#f8fafc" /></label>
-          <label>Alça e interior <input id="innerColor" type="color" value="#e2e8f0" /></label>
+            <h2>2. Enquadramento 3×4</h2>
+            <canvas id="cropCanvas" width="354" height="472"></canvas>
+            <div class="row">
+              <button class="btn purple" id="whiteBgBtn" disabled type="button">✨ Fundo Branco</button>
+              <button class="btn secondary" id="restoreBtn" disabled type="button">Original</button>
+            </div>
+            <div id="aiStatus" class="status" style="text-align:center;"></div>
+            <div class="section-box">
+              <label>Zoom <span id="zoomVal3x4">100%</span></label>
+              <input id="zoomRange3x4" type="range" min="1" max="3" step="0.01" value="1" disabled />
+              <label>Espaçamento <span id="gapVal">3 mm</span></label>
+              <input id="gapRange" type="range" min="0" max="6" step="0.5" value="3" />
+              <label><input id="cutLineCheck" type="checkbox" checked /> Linha de corte</label>
+            </div>
+            <div class="row">
+              <button class="btn secondary" id="centerBtn3x4" disabled type="button">Centrar</button>
+              <button class="btn ok" id="downloadBtn3x4" disabled type="button">Guardar PNG</button>
+            </div>
+            <button class="btn warn" id="printBtn3x4" disabled type="button">Imprimir 10×15 (Epson L3250)</button>
+          </div>
+
+          <div class="panel-card">
+            <h2>3. Folha 10×15 cm (8 fotos 3×4)</h2>
+            <div class="sheet-box"><canvas id="sheetCanvas" width="1772" height="1181"></canvas></div>
+            <div class="status" style="text-align:center;">10×15 cm • Paisagem • Escala 100% • Photo Paper Glossy</div>
+          </div>
         </div>
-        <div class="section">
-          <div class="title">Modelo 3D (.GLB Opcional)</div>
-          <label class="btn secondary" for="glbFile">Carregar caneca.glb</label>
-          <input id="glbFile" type="file" accept=".glb,.gltf" />
-          <div id="status" class="status">Costura da estampa alinhada na alça.</div>
-        </div>
-        <div class="section">
-          <div class="title">Câmera &amp; Exportação</div>
-          <label><input id="spinChk" type="checkbox" style="width:auto" checked /> Giro automático 360°</label>
-          <button id="exportBtn" class="btn" type="button">Baixar Mockup PNG</button>
-          <button id="resetBtn" class="btn secondary" type="button">Centralizar câmera</button>
-        </div>
-      </div>
-    </aside>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-mode="mug" type="button"><span>🏠</span><span>Caneca 3D</span></button>
+      <button class="nav-item" data-mode="photo3x4" type="button"><span>🪪</span><span>Fotos 3×4</span></button>
+      <button class="nav-item" id="navGalleryBtn" type="button"><span>🗂️</span><span>Galeria</span></button>
+      <button class="nav-item" id="navThemeBtn" type="button"><span>⚙️</span><span>Visual</span></button>
+    </nav>
   </div>
+
+  <div id="printOnly"><img id="printImg" alt="Folha 10x15" /></div>
 
   <script type="module">
     import * as THREE from 'three';
@@ -326,494 +564,301 @@
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-    // Abas
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
+    const THEME_KEY = 'graficacell_ui_azul_v1';
+    const defaultTheme = {
+      title: 'Olá, o que vamos produzir hoje?',
+      subtitle: 'Estúdio GraficaCell • Canecas 3D 360° & Fotos 3×4',
+      bg: '#93dcff', panel: '#ffffff', text: '#1e293b',
+      accent: '#29b6f6', accentText: '#ffffff', btnStyle: 'rounded',
+      overlayPct: 35, bgImage: '', logoImage: ''
+    };
+    let themeCfg = { ...defaultTheme };
+    try { themeCfg = { ...defaultTheme, ...JSON.parse(localStorage.getItem(THEME_KEY) || '{}') }; } catch {}
+
+    function applyTheme(cfg) {
+      const root = document.documentElement.style;
+      const radiusMap = { rounded: '14px', pill: '999px', square: '4px' };
+      root.setProperty('--bg', cfg.bg);
+      root.setProperty('--surface', cfg.panel);
+      root.setProperty('--text', cfg.text);
+      root.setProperty('--accent', cfg.accent);
+      root.setProperty('--accent-text', cfg.accentText);
+      root.setProperty('--radius-btn', radiusMap[cfg.btnStyle] || '14px');
+      root.setProperty('--bg-image', cfg.bgImage ? `url("${cfg.bgImage}")` : 'none');
+      root.setProperty('--bg-overlay', `color-mix(in srgb, ${cfg.bg} ${cfg.overlayPct}%, transparent)`);
+
+      document.getElementById('brandTitleText').textContent = cfg.title || defaultTheme.title;
+      document.getElementById('brandSubText').textContent = cfg.subtitle || '';
+      const logo = document.getElementById('brandLogoImg');
+      if (cfg.logoImage) { logo.src = cfg.logoImage; logo.classList.add('has-img'); }
+      else { logo.removeAttribute('src'); logo.classList.remove('has-img'); }
+
+      document.getElementById('quickBgColor').value = cfg.bg;
+      document.getElementById('quickAccentColor').value = cfg.accent;
+      document.getElementById('quickBtnStyle').value = cfg.btnStyle;
+      document.getElementById('cfgTitle').value = cfg.title;
+      document.getElementById('cfgSubtitle').value = cfg.subtitle;
+      document.getElementById('cfgPanelColor').value = cfg.panel;
+      document.getElementById('cfgTextColor').value = cfg.text;
+      document.getElementById('cfgAccentText').value = cfg.accentText;
+      document.getElementById('cfgOverlay').value = cfg.overlayPct;
+      document.getElementById('overlayVal').textContent = cfg.overlayPct + '%';
+    }
+    function saveTheme(patch) {
+      themeCfg = { ...themeCfg, ...patch };
+      applyTheme(themeCfg);
+      try { localStorage.setItem(THEME_KEY, JSON.stringify(themeCfg)); } catch {}
+    }
+    applyTheme(themeCfg);
+
+    const drawer = document.getElementById('customizerDrawer');
+    document.getElementById('toggleDrawerBtn').onclick = () => drawer.classList.toggle('open');
+    document.getElementById('navThemeBtn').onclick = () => { drawer.classList.toggle('open'); drawer.scrollIntoView({ behavior: 'smooth' }); };
+    document.getElementById('quickBgColor').oninput = (e) => saveTheme({ bg: e.target.value });
+    document.getElementById('quickAccentColor').oninput = (e) => saveTheme({ accent: e.target.value });
+    document.getElementById('quickBtnStyle').onchange = (e) => saveTheme({ btnStyle: e.target.value });
+    document.getElementById('cfgTitle').oninput = (e) => saveTheme({ title: e.target.value });
+    document.getElementById('cfgSubtitle').oninput = (e) => saveTheme({ subtitle: e.target.value });
+    document.getElementById('cfgPanelColor').oninput = (e) => saveTheme({ panel: e.target.value });
+    document.getElementById('cfgTextColor').oninput = (e) => saveTheme({ text: e.target.value });
+    document.getElementById('cfgAccentText').oninput = (e) => saveTheme({ accentText: e.target.value });
+    document.getElementById('cfgOverlay').oninput = (e) => saveTheme({ overlayPct: Number(e.target.value) });
+    document.getElementById('clearBgBtn').onclick = () => saveTheme({ bgImage: '' });
+    document.getElementById('clearLogoBtn').onclick = () => saveTheme({ logoImage: '' });
+    document.getElementById('resetThemeBtn').onclick = () => { localStorage.removeItem(THEME_KEY); themeCfg = { ...defaultTheme }; applyTheme(themeCfg); };
+
+    function readDataUrl(input, cb) {
+      input.addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = () => cb(r.result, f); r.readAsDataURL(f);
+      });
+    }
+    readDataUrl(document.getElementById('quickBgFile'), (url) => saveTheme({ bgImage: url }));
+    readDataUrl(document.getElementById('quickLogoFile'), (url) => saveTheme({ logoImage: url }));
+
+    // Pesquisa rápida sincroniza texto na caneca
+    document.getElementById('quickSearchInput').oninput = (e) => {
+      const txtInput = document.getElementById('txtInput');
+      txtInput.value = e.target.value;
+      txtInput.dispatchEvent(new Event('input'));
+    };
+
+    let resize3D = null;
+    function setMode(mode) {
+      document.querySelectorAll('.module').forEach((m) => m.classList.remove('active'));
+      document.getElementById('mod-' + mode).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.mode === mode));
+      if (mode === 'mug' && resize3D) requestAnimationFrame(resize3D);
+    }
+    document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    document.getElementById('navGalleryBtn').onclick = () => {
+      setMode('mug');
+      document.querySelector('[data-tab="tab-galeria"]').click();
+    };
+
+    // Sub-abas Caneca 3D
+    document.querySelectorAll('.sub-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        document.querySelectorAll('.sub-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.sub-panel').forEach((p) => p.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById(btn.dataset.tab).classList.add('active');
       });
     });
 
+    // THREE.JS Caneca 3D
     const canvas = document.getElementById('canvas3d');
-    const statusEl = document.getElementById('status');
-    const galleryStatus = document.getElementById('galleryStatus');
-    const shareLinkInput = document.getElementById('shareLinkInput');
-
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-
     const baseDist = 6.2;
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
     camera.position.set(0, 1.35, baseDist);
-
     const controls = new OrbitControls(camera, canvas);
-    controls.enableDamping = true;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 1.5;
-    controls.minDistance = 2.8;
-    controls.maxDistance = 14;
-    controls.target.set(0, 0.95, 0);
+    controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 1.5;
+    controls.minDistance = 2.8; controls.maxDistance = 14; controls.target.set(0, 0.95, 0);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.4); dirLight.position.set(4, 6, 5);
+    scene.add(dirLight, new THREE.AmbientLight(0xffffff, 0.45));
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
-    dirLight.position.set(4, 6, 5);
-    scene.add(dirLight);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
-
-    const texCanvas = document.createElement('canvas');
-    texCanvas.width = 2048;
-    texCanvas.height = 1024;
+    const texCanvas = document.createElement('canvas'); texCanvas.width = 2048; texCanvas.height = 1024;
     const tctx = texCanvas.getContext('2d');
-    const mapTex = new THREE.CanvasTexture(texCanvas);
-    mapTex.colorSpace = THREE.SRGBColorSpace;
-    mapTex.wrapS = THREE.ClampToEdgeWrapping;
-    mapTex.wrapT = THREE.ClampToEdgeWrapping;
+    const mapTex = new THREE.CanvasTexture(texCanvas); mapTex.colorSpace = THREE.SRGBColorSpace;
 
-    const state = {
-      img: null,
-      artSrc: '',
-      artName: 'Arte sem nome',
-      startPct: 0.06,
-      endPct: 0.94,
-      maxW: 1.0,
-      maxH: 0.85,
-      stretchToFit: true,
-      guides: true,
-      u: 0,
-      v: 0,
-      text: '',
-      mirror: false,
-      body: '#f8fafc',
-      inner: '#e2e8f0'
-    };
+    const state = { img: null, artSrc: '', artName: 'Arte', startPct: 0.06, endPct: 0.94, maxW: 1, maxH: 0.85, stretchToFit: true, guides: true, u: 0, v: 0, text: '', mirror: false, body: '#f8fafc', inner: '#e2e8f0' };
 
     function redrawTex() {
-      tctx.fillStyle = state.body;
-      tctx.fillRect(0, 0, texCanvas.width, texCanvas.height);
-
+      tctx.fillStyle = state.body; tctx.fillRect(0, 0, texCanvas.width, texCanvas.height);
       const startX = texCanvas.width * Math.min(state.startPct, state.endPct - 0.05);
       const endX = texCanvas.width * Math.max(state.endPct, state.startPct + 0.05);
       const zoneW = Math.max(60, endX - startX);
-      const maxBoxW = zoneW * state.maxW;
-      const maxBoxH = texCanvas.height * state.maxH;
-
+      const maxBoxW = zoneW * state.maxW, maxBoxH = texCanvas.height * state.maxH;
       if (state.img) {
-        let drawW = maxBoxW;
-        let drawH = maxBoxH;
-
-        if (!state.stretchToFit) {
-          const aspect = state.img.height / state.img.width || 1;
-          drawH = drawW * aspect;
-          if (drawH > maxBoxH) {
-            drawH = maxBoxH;
-            drawW = drawH / aspect;
-          }
-        }
-
-        const freeX = Math.max(0, zoneW - drawW);
-        const freeY = Math.max(0, texCanvas.height - drawH);
-        const cx = startX + zoneW * 0.5 + state.u * (freeX * 0.5);
-        const cy = texCanvas.height * 0.5 + state.v * (freeY * 0.5);
-
-        tctx.save();
-        tctx.beginPath();
-        tctx.rect(startX, 0, zoneW, texCanvas.height);
-        tctx.clip();
-        tctx.translate(cx, cy);
-        if (state.mirror) tctx.scale(-1, 1);
-        tctx.drawImage(state.img, -drawW / 2, -drawH / 2, drawW, drawH);
-        tctx.restore();
+        let drawW = maxBoxW, drawH = maxBoxH;
+        if (!state.stretchToFit) { const a = state.img.height / state.img.width || 1; drawH = drawW * a; if (drawH > maxBoxH) { drawH = maxBoxH; drawW = drawH / a; } }
+        const cx = startX + zoneW * 0.5 + state.u * Math.max(0, zoneW - drawW) * 0.5;
+        const cy = texCanvas.height * 0.5 + state.v * Math.max(0, texCanvas.height - drawH) * 0.5;
+        tctx.save(); tctx.beginPath(); tctx.rect(startX, 0, zoneW, texCanvas.height); tctx.clip();
+        tctx.translate(cx, cy); if (state.mirror) tctx.scale(-1, 1);
+        tctx.drawImage(state.img, -drawW / 2, -drawH / 2, drawW, drawH); tctx.restore();
       }
-
       if (state.text.trim()) {
-        tctx.fillStyle = '#111827';
-        tctx.font = '700 84px Arial, sans-serif';
-        tctx.textAlign = 'center';
-        tctx.textBaseline = 'middle';
+        tctx.fillStyle = '#111827'; tctx.font = '700 84px Arial, sans-serif'; tctx.textAlign = 'center'; tctx.textBaseline = 'middle';
         tctx.fillText(state.text.trim(), startX + zoneW * 0.5, texCanvas.height * 0.52);
       }
-
       if (state.guides) {
-        tctx.save();
-        tctx.setLineDash([18, 12]);
-        tctx.lineWidth = 6;
-        tctx.strokeStyle = '#3b82f6';
-        tctx.beginPath();
-        tctx.moveTo(startX, 0);
-        tctx.lineTo(startX, texCanvas.height);
-        tctx.stroke();
-
-        tctx.strokeStyle = '#10b981';
-        tctx.beginPath();
-        tctx.moveTo(endX, 0);
-        tctx.lineTo(endX, texCanvas.height);
-        tctx.stroke();
-
-        // Linha do limite de altura
-        const topLimitY = (texCanvas.height - maxBoxH) / 2;
-        const botLimitY = topLimitY + maxBoxH;
-        tctx.strokeStyle = '#f59e0b';
-        tctx.beginPath();
-        tctx.moveTo(startX, topLimitY);
-        tctx.lineTo(endX, topLimitY);
-        tctx.moveTo(startX, botLimitY);
-        tctx.lineTo(endX, botLimitY);
-        tctx.stroke();
+        tctx.save(); tctx.setLineDash([18, 12]); tctx.lineWidth = 6;
+        tctx.strokeStyle = '#3b82f6'; tctx.beginPath(); tctx.moveTo(startX, 0); tctx.lineTo(startX, texCanvas.height); tctx.stroke();
+        tctx.strokeStyle = '#10b981'; tctx.beginPath(); tctx.moveTo(endX, 0); tctx.lineTo(endX, texCanvas.height); tctx.stroke();
         tctx.restore();
       }
-
       mapTex.needsUpdate = true;
     }
 
     function loadArtFromSrc(src, name = 'Arte') {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        state.img = img;
-        state.artSrc = src;
-        state.artName = name;
-        redrawTex();
-      };
-      img.onerror = () => {
-        // Tenta sem crossOrigin caso o servidor não permita CORS
-        const fallback = new Image();
-        fallback.onload = () => {
-          state.img = fallback;
-          state.artSrc = src;
-          state.artName = name;
-          redrawTex();
-        };
-        fallback.src = src;
-      };
+      const img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = () => { state.img = img; state.artSrc = src; state.artName = name; redrawTex(); };
+      img.onerror = () => { const f = new Image(); f.onload = () => { state.img = f; state.artSrc = src; state.artName = name; redrawTex(); }; f.src = src; };
       img.src = src;
     }
 
-    // Caneca 3D integrada
     const builtInMug = new THREE.Group();
-    const outerMat = new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.22, metalness: 0.02 });
+    const outerMat = new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.22 });
     const innerMat = new THREE.MeshStandardMaterial({ color: state.inner, roughness: 0.28, side: THREE.DoubleSide });
-
     const rOut = 1.25, rIn = 1.13, hMug = 2.15;
-    const outerGeo = new THREE.CylinderGeometry(rOut, rOut * 0.97, hMug, 72, 1, true);
-    outerGeo.rotateY(Math.PI / 2);
-    const outer = new THREE.Mesh(outerGeo, outerMat);
-    outer.position.y = hMug / 2;
-    builtInMug.add(outer);
-
-    const innerWallMat = innerMat.clone();
-    innerWallMat.side = THREE.BackSide;
-    const innerWall = new THREE.Mesh(new THREE.CylinderGeometry(rIn, rIn * 0.96, hMug - 0.08, 64, 1, true), innerWallMat);
-    innerWall.position.y = hMug / 2 + 0.04;
-    builtInMug.add(innerWall);
-
-    const rimGeo = new THREE.RingGeometry(rIn, rOut, 72);
-    rimGeo.rotateX(-Math.PI / 2);
-    const rim = new THREE.Mesh(rimGeo, innerMat);
-    rim.position.y = hMug;
-    builtInMug.add(rim);
-
-    const bottom = new THREE.Mesh(new THREE.CircleGeometry(rOut * 0.97, 72).rotateX(Math.PI / 2), innerMat);
-    bottom.position.y = 0.02;
-    builtInMug.add(bottom);
-
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(rOut * 0.92, 1.72, 0),
-      new THREE.Vector3(rOut * 1.78, 1.62, 0),
-      new THREE.Vector3(rOut * 1.82, 0.58, 0),
-      new THREE.Vector3(rOut * 0.92, 0.42, 0)
-    ]);
+    const outerGeo = new THREE.CylinderGeometry(rOut, rOut * 0.97, hMug, 72, 1, true); outerGeo.rotateY(Math.PI / 2);
+    const outer = new THREE.Mesh(outerGeo, outerMat); outer.position.y = hMug / 2; builtInMug.add(outer);
+    const innerWallMat = innerMat.clone(); innerWallMat.side = THREE.BackSide;
+    const innerWall = new THREE.Mesh(new THREE.CylinderGeometry(rIn, rIn * 0.96, hMug - 0.08, 64, 1, true), innerWallMat); innerWall.position.y = hMug / 2 + 0.04; builtInMug.add(innerWall);
+    const rimGeo = new THREE.RingGeometry(rIn, rOut, 72); rimGeo.rotateX(-Math.PI / 2);
+    const rim = new THREE.Mesh(rimGeo, innerMat); rim.position.y = hMug; builtInMug.add(rim);
+    const bottom = new THREE.Mesh(new THREE.CircleGeometry(rOut * 0.97, 72).rotateX(Math.PI / 2), innerMat); bottom.position.y = 0.02; builtInMug.add(bottom);
+    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(rOut * 0.92, 1.72, 0), new THREE.Vector3(rOut * 1.78, 1.62, 0), new THREE.Vector3(rOut * 1.82, 0.58, 0), new THREE.Vector3(rOut * 0.92, 0.42, 0)]);
     builtInMug.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 36, 0.16, 18, false), innerMat));
+    let activeModel = builtInMug; scene.add(builtInMug); redrawTex();
 
-    let activeModel = builtInMug;
-    scene.add(builtInMug);
-    redrawTex();
-
-    // GLB opcional
     const gltfLoader = new GLTFLoader();
-    function loadGlbUrl(url, label) {
-      gltfLoader.load(url, (gltf) => {
-        scene.remove(activeModel);
-        activeModel = gltf.scene;
-        activeModel.traverse((child) => {
-          if (child.isMesh && child.material && child.material.name === 'Area_Estampa') {
-            const cloned = child.material.clone();
-            cloned.map = mapTex;
-            cloned.needsUpdate = true;
-            child.material = cloned;
-          }
-        });
-        scene.add(activeModel);
-        statusEl.textContent = `Modelo carregado: ${label}`;
-      }, undefined, () => {
-        statusEl.textContent = 'Usando caneca 3D integrada.';
+    document.getElementById('glbFile').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      gltfLoader.load(URL.createObjectURL(f), (gltf) => {
+        scene.remove(activeModel); activeModel = gltf.scene;
+        activeModel.traverse((c) => { if (c.isMesh && c.material?.name === 'Area_Estampa') { const cl = c.material.clone(); cl.map = mapTex; cl.needsUpdate = true; c.material = cl; } });
+        scene.add(activeModel); document.getElementById('status').textContent = 'Modelo carregado: ' + f.name;
       });
-    }
+    };
 
-    // Zoom
-    const zoomSlider = document.getElementById('zoomSlider');
-    const zoomVal = document.getElementById('zoomVal');
-    const zoomHudVal = document.getElementById('zoomHudVal');
-
+    const zoomSlider = document.getElementById('zoomSlider'), zoomVal = document.getElementById('zoomVal'), zoomHudVal = document.getElementById('zoomHudVal');
     function setZoomPercent(pct) {
       const clamped = Math.max(45, Math.min(200, Math.round(pct)));
-      const targetDist = baseDist / (clamped / 100);
       const dir = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
-      camera.position.copy(controls.target).addScaledVector(dir, targetDist);
-      zoomSlider.value = clamped;
-      zoomVal.textContent = clamped + '%';
-      zoomHudVal.textContent = clamped + '%';
+      camera.position.copy(controls.target).addScaledVector(dir, baseDist / (clamped / 100));
+      zoomSlider.value = clamped; zoomVal.textContent = clamped + '%'; zoomHudVal.textContent = clamped + '%';
     }
-    function syncZoomUI() {
-      const dist = camera.position.distanceTo(controls.target);
-      const pct = Math.max(45, Math.min(200, Math.round((baseDist / dist) * 100)));
-      zoomSlider.value = pct;
-      zoomVal.textContent = pct + '%';
-      zoomHudVal.textContent = pct + '%';
-    }
-    zoomSlider.addEventListener('input', (e) => setZoomPercent(Number(e.target.value)));
-    document.getElementById('zoomInBtn').addEventListener('click', () => setZoomPercent(Number(zoomSlider.value) + 15));
-    document.getElementById('zoomOutBtn').addEventListener('click', () => setZoomPercent(Number(zoomSlider.value) - 15));
-    document.getElementById('panelZoomInBtn').addEventListener('click', () => setZoomPercent(Number(zoomSlider.value) + 15));
-    document.getElementById('panelZoomOutBtn').addEventListener('click', () => setZoomPercent(Number(zoomSlider.value) - 15));
+    function syncZoomUI() { const pct = Math.max(45, Math.min(200, Math.round((baseDist / camera.position.distanceTo(controls.target)) * 100))); zoomSlider.value = pct; zoomVal.textContent = pct + '%'; zoomHudVal.textContent = pct + '%'; }
+    zoomSlider.oninput = (e) => setZoomPercent(Number(e.target.value));
+    document.getElementById('zoomInBtn').onclick = () => setZoomPercent(Number(zoomSlider.value) + 15);
+    document.getElementById('zoomOutBtn').onclick = () => setZoomPercent(Number(zoomSlider.value) - 15);
+    document.getElementById('panelZoomInBtn').onclick = () => setZoomPercent(Number(zoomSlider.value) + 15);
+    document.getElementById('panelZoomOutBtn').onclick = () => setZoomPercent(Number(zoomSlider.value) - 15);
     controls.addEventListener('change', syncZoomUI);
 
-    function resize() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      camera.aspect = rect.width / rect.height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(rect.width, rect.height, false);
-    }
-    window.addEventListener('resize', resize);
-    resize();
+    resize3D = () => { const r = canvas.parentElement.getBoundingClientRect(); if (!r.width || !r.height) return; camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); renderer.setSize(r.width, r.height, false); };
+    window.addEventListener('resize', resize3D); resize3D();
 
-    // Upload e URL da arte
-    document.getElementById('artFile').addEventListener('change', (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        loadArtFromSrc(reader.result, f.name.replace(/\.[^.]+$/, ''));
-        document.getElementById('artNameInput').value = f.name.replace(/\.[^.]+$/, '');
-      };
-      reader.readAsDataURL(f);
-    });
-    document.getElementById('loadUrlBtn').addEventListener('click', () => {
-      const url = document.getElementById('artUrlInput').value.trim();
-      if (!url) return;
-      loadArtFromSrc(url, 'Arte por link');
-      shareLinkInput.value = buildClientLink(url);
-    });
+    readDataUrl(document.getElementById('artFile'), (url, f) => { loadArtFromSrc(url, f.name.replace(/\.[^.]+$/, '')); });
+    document.getElementById('loadUrlBtn').onclick = () => { const u = document.getElementById('artUrlInput').value.trim(); if (u) loadArtFromSrc(u, 'Arte por link'); };
 
-    document.getElementById('glbFile').addEventListener('change', (e) => {
-      const f = e.target.files[0];
-      if (f) loadGlbUrl(URL.createObjectURL(f), f.name);
-    });
+    function bindRange(id, outId, fn) { const el = document.getElementById(id), out = document.getElementById(outId); el.oninput = () => { out.textContent = el.value + '%'; fn(Number(el.value)); redrawTex(); }; }
+    bindRange('artU', 'uVal', (v) => (state.u = v / 100)); bindRange('artV', 'vVal', (v) => (state.v = v / 100));
+    bindRange('artStart', 'startVal', (v) => (state.startPct = v / 100)); bindRange('artEnd', 'endVal', (v) => (state.endPct = v / 100));
+    bindRange('maxH', 'maxHVal', (v) => (state.maxH = v / 100)); bindRange('maxW', 'maxWVal', (v) => (state.maxW = v / 100));
+    document.getElementById('guidesChk').onchange = (e) => { state.guides = e.target.checked; redrawTex(); };
+    document.getElementById('stretchChk').onchange = (e) => { state.stretchToFit = e.target.checked; redrawTex(); };
+    document.getElementById('applyStretchBtn').onclick = () => { state.stretchToFit = true; state.u = 0; state.v = 0; redrawTex(); };
+    document.getElementById('resetLimitsBtn').onclick = () => { state.startPct = 0.06; state.endPct = 0.94; state.maxH = 0.85; state.maxW = 1; state.stretchToFit = true; redrawTex(); };
+    document.getElementById('txtInput').oninput = (e) => { state.text = e.target.value; redrawTex(); };
+    document.getElementById('mirrorChk').onchange = (e) => { state.mirror = e.target.checked; redrawTex(); };
+    document.getElementById('bodyColor').oninput = (e) => { state.body = e.target.value; redrawTex(); };
+    document.getElementById('innerColor').oninput = (e) => { state.inner = e.target.value; innerMat.color.set(state.inner); innerWallMat.color.set(state.inner); };
+    document.getElementById('spinChk').onchange = (e) => { controls.autoRotate = e.target.checked; };
+    document.getElementById('resetBtn').onclick = () => { camera.position.set(0, 1.35, baseDist); controls.target.set(0, 0.95, 0); syncZoomUI(); };
+    document.getElementById('exportBtn').onclick = () => { const g = state.guides; state.guides = false; redrawTex(); renderer.render(scene, camera); const a = document.createElement('a'); a.download = 'mockup-caneca-3d.png'; a.href = canvas.toDataURL('image/png'); a.click(); state.guides = g; redrawTex(); };
 
-    function bindRange(id, outId, fn) {
-      const el = document.getElementById(id);
-      const out = document.getElementById(outId);
-      el.addEventListener('input', () => {
-        out.textContent = el.value + '%';
-        fn(Number(el.value));
-        redrawTex();
+    const GAL_KEY = 'graficacell_gal_azul_v1', galleryList = document.getElementById('galleryList'), galleryStatus = document.getElementById('galleryStatus'), shareLinkInput = document.getElementById('shareLinkInput');
+    function getGal() { try { return JSON.parse(localStorage.getItem(GAL_KEY) || '[]'); } catch { return []; } }
+    function buildLink(src) { if (!src || src.startsWith('data:')) return ''; return `${location.href.split('?')[0]}?arte=${encodeURIComponent(src)}`; }
+    function renderGal() {
+      const items = getGal(); galleryList.innerHTML = '';
+      items.forEach((it, i) => {
+        const d = document.createElement('div'); d.className = 'gallery-card';
+        d.innerHTML = `<img src="${it.src}" /><div style="font-size:11px;font-weight:700;">${it.name}</div><div class="row"><button class="btn small" type="button">Ver</button><button class="btn secondary small" type="button">×</button></div>`;
+        d.querySelectorAll('button')[0].onclick = () => loadArtFromSrc(it.src, it.name);
+        d.querySelectorAll('button')[1].onclick = () => { localStorage.setItem(GAL_KEY, JSON.stringify(getGal().filter((_, idx) => idx !== i))); renderGal(); };
+        galleryList.appendChild(d);
       });
     }
-    bindRange('artU', 'uVal', (v) => { state.u = v / 100; });
-    bindRange('artV', 'vVal', (v) => { state.v = v / 100; });
-    bindRange('artStart', 'startVal', (v) => { state.startPct = v / 100; });
-    bindRange('artEnd', 'endVal', (v) => { state.endPct = v / 100; });
-    bindRange('maxW', 'maxWVal', (v) => { state.maxW = v / 100; });
-    bindRange('maxH', 'maxHVal', (v) => { state.maxH = v / 100; });
+    document.getElementById('saveGalleryBtn').onclick = () => {
+      if (!state.artSrc) return;
+      const items = getGal(); items.unshift({ name: document.getElementById('artNameInput').value.trim() || state.artName, src: state.artSrc });
+      try { localStorage.setItem(GAL_KEY, JSON.stringify(items.slice(0, 20))); shareLinkInput.value = buildLink(state.artSrc) || '(Imagem local)'; galleryStatus.textContent = 'Guardado!'; renderGal(); } catch { galleryStatus.textContent = 'Imagem grande para localStorage.'; }
+    };
+    document.getElementById('copyLinkBtn').onclick = () => { if (shareLinkInput.value) navigator.clipboard?.writeText(shareLinkInput.value); };
+    renderGal();
 
-    document.getElementById('stretchChk').addEventListener('change', (e) => { state.stretchToFit = e.target.checked; redrawTex(); });
-    document.getElementById('applyStretchBtn').addEventListener('click', () => {
-      state.stretchToFit = true;
-      document.getElementById('stretchChk').checked = true;
-      state.u = 0; state.v = 0;
-      document.getElementById('artU').value = 0; document.getElementById('uVal').textContent = '0%';
-      document.getElementById('artV').value = 0; document.getElementById('vVal').textContent = '0%';
-      redrawTex();
-    });
-    document.getElementById('guidesChk').addEventListener('change', (e) => { state.guides = e.target.checked; redrawTex(); });
-    document.getElementById('resetLimitsBtn').addEventListener('click', () => {
-      state.startPct = 0.06; state.endPct = 0.94; state.maxW = 1.0; state.maxH = 0.85; state.stretchToFit = true; state.u = 0; state.v = 0;
-      document.getElementById('artStart').value = 6; document.getElementById('startVal').textContent = '6%';
-      document.getElementById('artEnd').value = 94; document.getElementById('endVal').textContent = '94%';
-      document.getElementById('maxW').value = 100; document.getElementById('maxWVal').textContent = '100%';
-      document.getElementById('maxH').value = 85; document.getElementById('maxHVal').textContent = '85%';
-      document.getElementById('stretchChk').checked = true;
-      document.getElementById('artU').value = 0; document.getElementById('uVal').textContent = '0%';
-      document.getElementById('artV').value = 0; document.getElementById('vVal').textContent = '0%';
-      redrawTex();
-    });
+    (function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); })();
 
-    // Galeria salva em localStorage + link para cliente
-    const STORAGE_KEY = 'graficacell_caneca_galeria_v1';
-    const galleryList = document.getElementById('galleryList');
+    // FOTOS 3X4
+    const PX = 300 / 2.54, SW = Math.round(15 * PX), SH = Math.round(10 * PX), PW = Math.round(3 * PX), PH = Math.round(4 * PX);
+    const cropCanvas = document.getElementById('cropCanvas'), cropCtx = cropCanvas.getContext('2d');
+    const sheetCanvas = document.getElementById('sheetCanvas'), sheetCtx = sheetCanvas.getContext('2d');
+    let origImg = null, curImg = null, baseScale = 1, scale = 1, ox = 0, oy = 0, drag = false, sx = 0, sy = 0, seg = null;
+    const zoomR = document.getElementById('zoomRange3x4'), gapR = document.getElementById('gapRange'), cutC = document.getElementById('cutLineCheck');
 
-    function buildClientLink(src) {
-      const base = location.href.split('?')[0];
-      if (!src || src.startsWith('data:')) return '';
-      const params = new URLSearchParams({
-        arte: src,
-        start: Math.round(state.startPct * 100),
-        end: Math.round(state.endPct * 100),
-        maxH: Math.round(state.maxH * 100),
-        maxW: Math.round(state.maxW * 100),
-        stretch: state.stretchToFit ? '1' : '0'
-      });
-      return `${base}?${params.toString()}`;
+    function load3x4(src, isOrig = true) {
+      const im = new Image(); im.onload = () => {
+        if (isOrig) origImg = im; curImg = im;
+        ['zoomRange3x4','centerBtn3x4','downloadBtn3x4','printBtn3x4','whiteBgBtn','restoreBtn'].forEach((id) => (document.getElementById(id).disabled = false));
+        baseScale = Math.max(PW / im.width, PH / im.height); scale = 1; zoomR.value = 1; document.getElementById('zoomVal3x4').textContent = '100%';
+        ox = (PW - im.width * baseScale) / 2; oy = (PH - im.height * baseScale) / 2; render3x4();
+      }; im.src = src;
     }
-
-    function getGallery() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-      catch { return []; }
-    }
-
-    function renderGallery() {
-      const items = getGallery();
-      galleryList.innerHTML = '';
-      if (!items.length) {
-        galleryList.innerHTML = '<div class="status">Nenhuma arte salva ainda.</div>';
-        return;
+    function render3x4() {
+      cropCtx.fillStyle = '#fff'; cropCtx.fillRect(0, 0, PW, PH);
+      if (curImg) {
+        const dw = curImg.width * baseScale * scale, dh = curImg.height * baseScale * scale;
+        ox = Math.min(0, Math.max(PW - dw, ox)); oy = Math.min(0, Math.max(PH - dh, oy));
+        cropCtx.drawImage(curImg, ox, oy, dw, dh);
       }
-      items.forEach((item, idx) => {
-        const card = document.createElement('div');
-        card.className = 'gallery-card';
-        card.innerHTML = `
-          <img src="${item.src}" alt="${item.name}" />
-          <div class="gallery-name">${item.name}</div>
-          <div class="gallery-actions">
-            <button class="btn small" data-load="${idx}" type="button">Ver</button>
-            <button class="btn secondary small" data-link="${idx}" type="button">Link</button>
-            <button class="btn secondary small" data-del="${idx}" type="button">×</button>
-          </div>
-        `;
-        card.querySelector('[data-load]').addEventListener('click', () => {
-          loadArtFromSrc(item.src, item.name);
-          state.startPct = item.startPct ?? 0.06;
-          state.endPct = item.endPct ?? 0.94;
-          state.maxH = item.maxH ?? 0.85;
-          state.maxW = item.maxW ?? 1.0;
-          state.stretchToFit = item.stretchToFit ?? true;
-          shareLinkInput.value = buildClientLink(item.src);
-          redrawTex();
-        });
-        card.querySelector('[data-link]').addEventListener('click', () => {
-          const link = buildClientLink(item.src);
-          if (!link) {
-            galleryStatus.textContent = 'Essa arte foi enviada do computador (data URL). Hospede em link HTTPS para gerar link da cliente.';
-            return;
-          }
-          shareLinkInput.value = link;
-          navigator.clipboard?.writeText(link);
-          galleryStatus.textContent = 'Link da cliente copiado!';
-        });
-        card.querySelector('[data-del]').addEventListener('click', () => {
-          const next = getGallery().filter((_, i) => i !== idx);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-          renderGallery();
-        });
-        galleryList.appendChild(card);
-      });
-    }
-
-    document.getElementById('saveGalleryBtn').addEventListener('click', () => {
-      if (!state.artSrc) {
-        galleryStatus.textContent = 'Envie uma imagem ou cole um link antes de salvar.';
-        return;
+      sheetCtx.fillStyle = '#fff'; sheetCtx.fillRect(0, 0, SW, SH);
+      const gapPx = (parseFloat(gapR.value) / 10) * PX;
+      const startX = (SW - (4 * PW + 3 * gapPx)) / 2, startY = (SH - (2 * PH + gapPx)) / 2;
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
+        const x = Math.round(startX + c * (PW + gapPx)), y = Math.round(startY + r * (PH + gapPx));
+        if (curImg) sheetCtx.drawImage(cropCanvas, x, y, PW, PH);
+        if (cutC.checked) { sheetCtx.strokeStyle = '#64748b'; sheetCtx.lineWidth = 2; sheetCtx.strokeRect(x, y, PW, PH); }
       }
-      const name = document.getElementById('artNameInput').value.trim() || state.artName || 'Arte';
-      const items = getGallery();
-      items.unshift({
-        name,
-        src: state.artSrc,
-        startPct: state.startPct,
-        endPct: state.endPct,
-        maxH: state.maxH,
-        maxW: state.maxW,
-        stretchToFit: state.stretchToFit
-      });
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 24)));
-        const link = buildClientLink(state.artSrc);
-        shareLinkInput.value = link || '(Imagem local salva no navegador)';
-        galleryStatus.textContent = link ? 'Salvo na galeria e link pronto!' : 'Salvo na galeria local.';
-        renderGallery();
-      } catch {
-        galleryStatus.textContent = 'Imagem muito grande para o localStorage. Use um link HTTPS.';
-      }
-    });
-
-    document.getElementById('copyLinkBtn').addEventListener('click', () => {
-      if (!shareLinkInput.value) return;
-      navigator.clipboard?.writeText(shareLinkInput.value);
-      galleryStatus.textContent = 'Link copiado!';
-    });
-
-    // Carrega parâmetros da URL se a cliente abriu um link compartilhado
-    const qp = new URLSearchParams(location.search);
-    if (qp.get('arte')) {
-      if (qp.get('start')) state.startPct = Number(qp.get('start')) / 100;
-      if (qp.get('end')) state.endPct = Number(qp.get('end')) / 100;
-      if (qp.get('maxH')) state.maxH = Number(qp.get('maxH')) / 100;
-      if (qp.get('maxW')) state.maxW = Number(qp.get('maxW')) / 100;
-      if (qp.get('stretch')) state.stretchToFit = qp.get('stretch') === '1';
-      state.guides = false;
-      document.getElementById('guidesChk').checked = false;
-      document.getElementById('artStart').value = Math.round(state.startPct * 100);
-      document.getElementById('startVal').textContent = Math.round(state.startPct * 100) + '%';
-      document.getElementById('artEnd').value = Math.round(state.endPct * 100);
-      document.getElementById('endVal').textContent = Math.round(state.endPct * 100) + '%';
-      document.getElementById('maxH').value = Math.round(state.maxH * 100);
-      document.getElementById('maxHVal').textContent = Math.round(state.maxH * 100) + '%';
-      document.getElementById('maxW').value = Math.round(state.maxW * 100);
-      document.getElementById('maxWVal').textContent = Math.round(state.maxW * 100) + '%';
-      document.getElementById('stretchChk').checked = state.stretchToFit;
-      loadArtFromSrc(qp.get('arte'), 'Arte da cliente');
     }
-
-    renderGallery();
-
-    document.getElementById('txtInput').addEventListener('input', (e) => { state.text = e.target.value; redrawTex(); });
-    document.getElementById('mirrorChk').addEventListener('change', (e) => { state.mirror = e.target.checked; redrawTex(); });
-    document.getElementById('bodyColor').addEventListener('input', (e) => { state.body = e.target.value; redrawTex(); });
-    document.getElementById('innerColor').addEventListener('input', (e) => {
-      state.inner = e.target.value;
-      innerMat.color.set(state.inner);
-      innerWallMat.color.set(state.inner);
-    });
-    document.getElementById('spinChk').addEventListener('change', (e) => { controls.autoRotate = e.target.checked; });
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      camera.position.set(0, 1.35, baseDist);
-      controls.target.set(0, 0.95, 0);
-      syncZoomUI();
-    });
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      const prevGuides = state.guides;
-      state.guides = false;
-      redrawTex();
-      renderer.render(scene, camera);
-      const a = document.createElement('a');
-      a.download = 'mockup-caneca-3d.png';
-      a.href = canvas.toDataURL('image/png');
-      a.click();
-      state.guides = prevGuides;
-      redrawTex();
-    });
-
-    (function animate() {
-      requestAnimationFrame(animate);
-      controls.update();
-      renderer.render(scene, camera);
-    })();
+    readDataUrl(document.getElementById('photoInput'), (url, f) => { document.getElementById('fileInfo').textContent = f.name; load3x4(url, true); });
+    zoomR.oninput = () => { if (!curImg) return; const old = scale; scale = parseFloat(zoomR.value); document.getElementById('zoomVal3x4').textContent = Math.round(scale * 100) + '%'; ox = PW / 2 - ((PW / 2 - ox) / old) * scale; oy = PH / 2 - ((PH / 2 - oy) / old) * scale; render3x4(); };
+    gapR.oninput = () => { document.getElementById('gapVal').textContent = gapR.value + ' mm'; render3x4(); };
+    cutC.onchange = render3x4;
+    document.getElementById('centerBtn3x4').onclick = () => { if (origImg) load3x4(curImg.src, false); };
+    document.getElementById('restoreBtn').onclick = () => { if (origImg) { curImg = origImg; scale = 1; zoomR.value = 1; ox = (PW - origImg.width * baseScale) / 2; oy = (PH - origImg.height * baseScale) / 2; render3x4(); } };
+    document.getElementById('whiteBgBtn').onclick = async () => {
+      if (!origImg || typeof SelfieSegmentation === 'undefined') { document.getElementById('aiStatus').textContent = 'IA indisponível offline.'; return; }
+      if (!seg) { seg = new SelfieSegmentation({ locateFile: (f) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${f}` }); seg.setOptions({ modelSelection: 1 }); }
+      const out = document.createElement('canvas'); out.width = origImg.width; out.height = origImg.height; const octx = out.getContext('2d');
+      seg.onResults((res) => { octx.save(); octx.clearRect(0, 0, out.width, out.height); octx.drawImage(res.segmentationMask, 0, 0, out.width, out.height); octx.globalCompositeOperation = 'source-in'; octx.drawImage(res.image, 0, 0, out.width, out.height); octx.globalCompositeOperation = 'destination-over'; octx.fillStyle = '#fff'; octx.fillRect(0, 0, out.width, out.height); octx.restore(); load3x4(out.toDataURL('image/png'), false); });
+      await seg.send({ image: origImg });
+    };
+    cropCanvas.onpointerdown = (e) => { if (!curImg) return; drag = true; const r = cropCanvas.getBoundingClientRect(); sx = (e.clientX - r.left) * (PW / r.width) - ox; sy = (e.clientY - r.top) * (PH / r.height) - oy; cropCanvas.setPointerCapture(e.pointerId); };
+    cropCanvas.onpointermove = (e) => { if (!drag || !curImg) return; const r = cropCanvas.getBoundingClientRect(); ox = (e.clientX - r.left) * (PW / r.width) - sx; oy = (e.clientY - r.top) * (PH / r.height) - sy; render3x4(); };
+    cropCanvas.onpointerup = (e) => { drag = false; cropCanvas.releasePointerCapture(e.pointerId); };
+    document.getElementById('downloadBtn3x4').onclick = () => { const a = document.createElement('a'); a.download = '8-fotos-3x4-10x15.png'; a.href = sheetCanvas.toDataURL('image/png'); a.click(); };
+    document.getElementById('printBtn3x4').onclick = () => { const img = document.getElementById('printImg'); img.src = sheetCanvas.toDataURL('image/png'); img.onload = () => window.print(); };
+    render3x4();
   </script>
 </body>
 </html>
